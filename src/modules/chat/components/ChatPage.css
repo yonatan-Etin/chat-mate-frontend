@@ -1,0 +1,78 @@
+.chatPage {
+  min-height: 100vh;
+}
+
+.chatPageLayout {
+  min-height: 100vh;
+  flex-wrap: nowrap;
+  background: var(--color-surface);
+}
+
+.chatSidebar {
+  width: 250px;
+  flex-shrink: 0;
+}
+
+.chatSidebarContent {
+  color: var(--color-surface);
+  background: var(--color-sidebar);
+}
+
+.chatHistoryItem {
+  padding: var(--mantine-spacing-xs);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background-color 140ms ease;
+}
+
+.chatHistoryItem:hover,
+.chatHistoryItemActive {
+  background: var(--color-sidebar-active);
+}
+
+.chatHistoryTitle {
+  flex: 1;
+}
+
+.chatWorkspace {
+  flex: 1;
+  min-width: 0;
+  min-height: 100vh;
+}
+
+.chatHeader {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.chatMessages {
+  flex: 1;
+}
+
+.chatEmptyImage {
+  object-fit: contain;
+}
+
+.chatMessageBubble {
+  max-width: min(82%, 500px);
+  padding: 14px 18px;
+  border-radius: 18px;
+  color: var(--color-ink);
+  white-space: pre-line;
+}
+
+.chatMessageUser {
+  background: var(--color-message-user);
+}
+
+.chatMessageAssistant {
+  background: var(--color-message-assistant);
+}
+
+.chatComposerInput {
+  flex: 1;
+}
+
+.chatComposerInput input {
+  height: 44px;
+  border-color: var(--color-border);
+}
