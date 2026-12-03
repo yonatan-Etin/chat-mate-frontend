@@ -8,6 +8,7 @@ const LoginPage = () => {
   return (
     <main className="loginPage">
       <Group
+        dir="ltr"
         gap={0}
         align="stretch"
         wrap="nowrap"
@@ -16,7 +17,7 @@ const LoginPage = () => {
         className="loginPageLayout"
         style={{ backgroundImage: `url("${loginBackground}")` }}
       >
-        <Stack className="loginBrandPanel" dir="rtl" align="center" justify="center" gap={0} ta="center">
+        <Stack className="loginBrandPanel" align="center" justify="center" gap={0} ta="center">
           <Image
             src={robotAvatar}
             alt="ChatMate robot"
