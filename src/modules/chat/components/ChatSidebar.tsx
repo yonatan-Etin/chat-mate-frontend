@@ -1,14 +1,23 @@
 import { Button, Group, Image, Menu, Stack, Title } from "@mantine/core";
 import { IconChevronDown, IconLogout, IconPlus } from "@tabler/icons-react";
+import { useNavigate } from "react-router-dom";
 import robotAvatar from "@/assets/Glossy Blue Robot Mascot Face.png";
+import { authModel } from "@/modules/auth/models/authModel";
+import { AuthRoutes } from "@/modules/auth/utils/const";
 import ChatLink from "@/modules/chat/components/ChatLink";
 import { historyModel } from "@/modules/chat/models/historyModel";
 
 const ChatSidebar = () => {
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    authModel.logout();
+    navigate(AuthRoutes.Login, { replace: true });
+  };
+
   return (
     <Stack flex="0 0 250px" p="md" gap="md" bg="var(--color-sidebar)">
       <Group dir="ltr" gap="xs" wrap="nowrap">
-
         <Image src={robotAvatar} alt="ChatMate robot" w={40} h={40} fit="contain" />
 
         <Title order={4} c="var(--color-surface)">
@@ -35,8 +44,8 @@ const ChatSidebar = () => {
           </Button>
         </Menu.Target>
         <Menu.Dropdown className="chatMenuDropdown">
-          {historyModel.chats.map((conversation) => (
-            <ChatLink key={conversation.id} title={conversation.title} createdAt={conversation.createdAt} />
+          {historyModel.chats.map((chat) => (
+            <ChatLink key={chat.id} title={chat.title} createdAt={chat.createdAt} />
           ))}
         </Menu.Dropdown>
       </Menu>
@@ -49,6 +58,7 @@ const ChatSidebar = () => {
         className="chatSidebarButton"
         justify="flex-start"
         leftSection={<IconLogout size={18} />}
+        onClick={handleLogout}
       >
         התנתקות
       </Button>

@@ -1,0 +1,30 @@
+.chatHeader {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.chatInputArea {
+  border-top: 1px solid var(--color-border);
+}
+
+.chatInput {
+  height: 44px;
+  border-color: var(--color-border);
+  direction: rtl;
+  text-align: right;
+}
+
+.chatPrimaryButton:hover {
+  background: var(--color-primary-hover);
+}
+
+.chatSidebarButton:hover {
+  background: var(--color-sidebar-active);
+}
+
+.chatMenuDropdown {
+  border-color: var(--color-border);
+}
+
+.chatMenuItem:hover {
+  background: var(--color-primary-soft);
+}

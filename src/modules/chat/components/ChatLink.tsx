@@ -13,7 +13,7 @@ const ChatLink = ({ title, createdAt }: ChatLinkProps) => {
       leftSection={<IconMessageCircle size={18} stroke={1.8} aria-hidden="true" />}
       rightSection={
         <Text size="xs" c="var(--color-muted)">
-          {(createdAt).toString()}
+          {createdAt.toLocaleDateString()}
         </Text>
       }
     >
