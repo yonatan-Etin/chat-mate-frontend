@@ -1,30 +1,35 @@
 import { Button, PasswordInput, Stack, Text, TextInput, Title } from "@mantine/core";
 import { useForm } from "@mantine/form";
+import { observer } from "mobx-react-lite";
+import { useNavigate } from "react-router-dom";
 import { IconLock, IconUser } from "@tabler/icons-react";
+import { authModel } from "@/modules/auth/models/authModel";
+import { AuthRoutes } from "@/modules/auth/utils/const";
 
-const LoginForm = () => {
+const LoginForm = observer(() => {
+  const navigate = useNavigate();
+
   const form = useForm({
-    initialValues: {
-      username: "",
-      password: "",
-    },
+    initialValues: { userName: "", password: "" },
     validate: {
-      username: (value) => (/^\S+\s+\S+(?:\s+.*)?$/.test(value.trim()) ? null : "יש להזין שם מלא."),
-      password: (value) =>
-        value.length >= 8 && /[A-Za-z]/.test(value) && /[0-9]/.test(value)
-          ? null
-          : "הסיסמה חייבת להכיל לפחות 8 תווים, כולל אותיות ומספרים.",
+      userName: (value) => (value.trim() ? null : "יש להזין שם משתמש."),
+      password: (value) => (value ? null : "יש להזין סיסמה."),
     },
   });
 
+  const handleSubmit = async (values: typeof form.values) => {
+    const success = await authModel.login(values);
+    if (success) {
+      navigate(AuthRoutes.Chat, { replace: true });
+    }
+  };
+
   return (
-    <section className="loginFormPanel" dir="rtl">
-      <form onSubmit={form.onSubmit(() => {})} className="loginForm">
-        <Stack gap="md">
-          <Stack gap={4} ta="center" className="loginFormHeading">
-            <Title order={1} c="var(--color-ink)">
-              התחברות
-            </Title>
+    <Stack className="loginFormPanel">
+      <form onSubmit={form.onSubmit(handleSubmit)} className="loginForm">
+        <Stack>
+          <Stack gap={4} ta="center">
+            <Title c="var(--color-ink)">התחברות</Title>
             <Text c="var(--color-muted)" fz="1rem" lh={1.7}>
               הכניסו את פרטי ההתחברות שלכם
             </Text>
@@ -34,20 +39,30 @@ const LoginForm = () => {
             dir="ltr"
             placeholder="שם משתמש"
             leftSection={<IconUser size={18} stroke={1.8} aria-hidden="true" />}
-            leftSectionPointerEvents="none"
-            {...form.getInputProps("username")}
+            {...form.getInputProps("userName")}
             radius="md"
             classNames={{ input: "loginTextInput", section: "loginFormIcon" }}
           />
+
           <PasswordInput
             dir="ltr"
             placeholder="סיסמה"
             leftSection={<IconLock size={18} stroke={1.8} aria-hidden="true" />}
-            leftSectionPointerEvents="none"
             {...form.getInputProps("password")}
             radius="md"
-            classNames={{ input: "loginPasswordInput", innerInput: "loginPasswordInnerInput", section: "loginFormIcon" }}
+            classNames={{
+              input: "loginPasswordInput",
+              innerInput: "loginPasswordInnerInput",
+              section: "loginFormIcon",
+            }}
           />
+
+          {authModel.error && (
+            <Text c="var(--color-danger)" role="alert">
+              {authModel.error}
+            </Text>
+          )}
+
           <Button
             type="submit"
             size="md"
@@ -56,13 +71,14 @@ const LoginForm = () => {
             radius="md"
             bg="var(--color-primary)"
             className="loginFormSubmit"
+            loading={authModel.isLoading}
           >
             התחבר
           </Button>
         </Stack>
       </form>
-    </section>
+    </Stack>
   );
-};
+});
 
 export default LoginForm;

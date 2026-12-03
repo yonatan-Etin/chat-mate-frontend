@@ -14,9 +14,10 @@ import {
 } from "@mantine/core";
 import { useMediaQuery } from "@mantine/hooks";
 import { useNavigate } from "react-router-dom";
-import robotAvatar from "../../../assets/Glossy Blue Robot Mascot Face.png";
-import { AuthRoutes } from "../../auth/types/authRoutes";
-import "./ChatPage.css";
+import robotAvatar from "@/assets/Glossy Blue Robot Mascot Face.png";
+import { authModel } from "@/modules/auth/models/authModel";
+import { AuthRoutes } from "@/modules/auth/utils/const";
+import "@/modules/chat/components/ChatPage.css";
 
 interface ChatMessage {
   id: number;
@@ -50,7 +51,7 @@ const ChatPage = () => {
   };
 
   const logout = () => {
-    localStorage.removeItem("authToken");
+    authModel.logout();
     navigate(AuthRoutes.Login, { replace: true });
   };
 
@@ -63,7 +64,7 @@ const ChatPage = () => {
               <Group gap="xs" wrap="nowrap">
                 <Avatar src={robotAvatar} size={36} radius="md" />
                 <Title order={4} c="var(--color-surface)">
-                  JerkMate
+                  ChatMate
                 </Title>
               </Group>
               <Button
@@ -158,7 +159,7 @@ const ChatPage = () => {
           </ScrollArea>
 
           <form onSubmit={sendMessage}>
-            <Group maw={760} mx="auto" p={isMobile ? "md" : "lg"} wrap="nowrap" className="chatComposer">
+            <Group maw={760} mx="auto" p={isMobile ? "md" : "lg"} wrap="nowrap">
               <TextInput
                 aria-label="הודעה חדשה"
                 placeholder="הקלידו הודעה..."
