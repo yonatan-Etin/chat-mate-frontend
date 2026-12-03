@@ -1,5 +1,6 @@
 import { makeAutoObservable, runInAction } from "mobx";
 import type { ChatType } from "@/modules/chat/types/chatTypes";
+import { createChatApi, loadChatsApi } from "@/modules/chat/services/chatApi";
 
 interface IHistoryModel {
   readonly activeChatId: string | null;
@@ -7,10 +8,9 @@ interface IHistoryModel {
   readonly isLoading: boolean;
   readonly error: string | null;
 
-  addChat(chat: ChatType): void;
+  addChat(title: string): Promise<ChatType | null>;
   deleteChat(chatId: string): void;
-  loadChats(load: () => Promise<ChatType[]>): Promise<void>;
-  renameChat(chatId: string, title: string): void;
+  loadChats(): Promise<ChatType[]>;
   setChatId(chatId: string | null): void;
   clearError(): void;
 }
@@ -18,9 +18,7 @@ interface IHistoryModel {
 class HistoryModel implements IHistoryModel {
   private _activeChatId: string | null = null;
   private _chats: ChatType[] = [
-    { id: "project-ideas", title: "רעיונות לפרויקט", createdAt: new Date() },
-    { id: "study-tips", title: "טיפים ללימודים", createdAt: new Date() },
-    { id: "general-chat", title: "שיחה כללית", createdAt: new Date() },
+    
   ];
   private _isLoading = false;
   private _error: string | null = null;
@@ -49,10 +47,27 @@ class HistoryModel implements IHistoryModel {
     return this._error;
   }
 
-  addChat(chat: ChatType) {
-    this._chats.unshift(chat);
-    this._activeChatId = chat.id;
+  async addChat(title: string): Promise<ChatType | null> {
+    this._isLoading = true;
     this._error = null;
+
+    try {
+      const chat = await createChatApi(title);
+      runInAction(() => {
+        this._chats.unshift(chat);
+        this._activeChatId = chat.id;
+      });
+      return chat;
+    } catch {
+      runInAction(() => {
+        this._error = "יצירת השיחה נכשלה. נסו שוב.";
+      });
+      return null;
+    } finally {
+      runInAction(() => {
+        this._isLoading = false;
+      });
+    }
   }
 
   deleteChat(chatId: string) {
@@ -62,19 +77,21 @@ class HistoryModel implements IHistoryModel {
     }
   }
 
-  async loadChats(load: () => Promise<ChatType[]>) {
+  async loadChats(): Promise<ChatType[]> {
     this._isLoading = true;
     this._error = null;
 
     try {
-      const chats = await load();
+      const chats = await loadChatsApi();
       runInAction(() => {
         this._chats = chats;
       });
-    } catch {
+      return chats;
+    } catch (error) {
       runInAction(() => {
-        this._error = "טעינת השיחות נכשלה. נסו שוב.";
+        this._error = error instanceof Error ? error.message : "טעינת השיחות נכשלה. נסו שוב.";
       });
+      return [];
     } finally {
       runInAction(() => {
         this._isLoading = false;

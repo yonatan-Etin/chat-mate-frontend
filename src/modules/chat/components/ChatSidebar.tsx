@@ -1,18 +1,29 @@
-import { Button, Group, Image, Menu, Stack, Title } from "@mantine/core";
+import { Button, Group, Image, Menu, Stack, Text, Title } from "@mantine/core";
 import { IconChevronDown, IconLogout, IconPlus } from "@tabler/icons-react";
-import { useNavigate } from "react-router-dom";
+import { useEffect } from "react";
+import { observer } from "mobx-react-lite";
+import type { Dispatch, SetStateAction } from "react";
 import robotAvatar from "@/assets/Glossy Blue Robot Mascot Face.png";
 import { authModel } from "@/modules/auth/models/authModel";
-import { AuthRoutes } from "@/modules/auth/utils/const";
 import ChatLink from "@/modules/chat/components/ChatLink";
 import { historyModel } from "@/modules/chat/models/historyModel";
 
-const ChatSidebar = () => {
-  const navigate = useNavigate();
+interface ChatSidebarProps {
+  activeChatId: string | null;
+  setActiveChatId: Dispatch<SetStateAction<string | null>>;
+}
+
+const ChatSidebar = observer(({ activeChatId, setActiveChatId }: ChatSidebarProps) => {
+  useEffect(() => {
+    const onReload = async () => {
+      await historyModel.loadChats();
+    };
+
+    onReload();
+  }, []);
 
   const handleLogout = () => {
     authModel.logout();
-    navigate(AuthRoutes.Login, { replace: true });
   };
 
   return (
@@ -29,7 +40,7 @@ const ChatSidebar = () => {
         שיחה חדשה
       </Button>
 
-      <Menu width="target">
+      <Menu defaultOpened closeOnClickOutside={false} closeOnItemClick={false} width="target">
         <Menu.Target>
           <Button
             dir="ltr"
@@ -44,9 +55,28 @@ const ChatSidebar = () => {
           </Button>
         </Menu.Target>
         <Menu.Dropdown className="chatMenuDropdown">
-          {historyModel.chats.map((chat) => (
-            <ChatLink key={chat.id} title={chat.title} createdAt={chat.createdAt} />
-          ))}
+          {historyModel.error ? (
+            <Text c="var(--color-danger)" size="sm" p="xs">
+              {historyModel.error}
+            </Text>
+          ) : historyModel.isLoading ? (
+            <Text c="var(--color-muted)" size="sm" p="xs">
+              טוען שיחות...
+            </Text>
+          ) : historyModel.chats.length ? (
+            historyModel.chats.map((chat) => (
+              <ChatLink
+                key={chat.id}
+                chat={chat}
+                isActive={chat.id === activeChatId}
+                onSelect={() => setActiveChatId(chat.id)}
+              />
+            ))
+          ) : (
+            <Text c="var(--color-muted)" size="sm" p="xs">
+              אין שיחות להצגה
+            </Text>
+          )}
         </Menu.Dropdown>
       </Menu>
 
@@ -64,6 +94,6 @@ const ChatSidebar = () => {
       </Button>
     </Stack>
   );
-};
+});
 
 export default ChatSidebar;
