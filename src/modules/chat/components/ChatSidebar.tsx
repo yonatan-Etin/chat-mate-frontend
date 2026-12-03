@@ -1,14 +1,33 @@
-import { Button, Group, Image, Menu, Stack, Title } from "@mantine/core";
+import { Button, Group, Image, Menu, ScrollArea, Stack, Text, Title } from "@mantine/core";
 import { IconChevronDown, IconLogout, IconPlus } from "@tabler/icons-react";
+import { useEffect } from "react";
+import { observer } from "mobx-react-lite";
 import robotAvatar from "@/assets/Glossy Blue Robot Mascot Face.png";
+import { authModel } from "@/modules/auth/models/authModel";
 import ChatLink from "@/modules/chat/components/ChatLink";
 import { historyModel } from "@/modules/chat/models/historyModel";
 
-const ChatSidebar = () => {
-  return (
-    <Stack flex="0 0 250px" p="md" gap="md" bg="var(--color-sidebar)">
-      <Group dir="ltr" gap="xs" wrap="nowrap">
+interface ChatSidebarProps {
+  activeChatId: string | null;
+  setActiveChatId: (chatId: string | null) => void;
+}
 
+const ChatSidebar = observer(({ activeChatId, setActiveChatId }: ChatSidebarProps) => {
+  useEffect(() => {
+    const onReload = async () => {
+      await historyModel.loadChats();
+    };
+
+    onReload();
+  }, []);
+
+  const handleLogout = () => {
+    authModel.logout();
+  };
+
+  return (
+    <Stack h="100vh" miw={250} w={250} p="md" gap="md" bg="var(--color-sidebar)">
+      <Group dir="ltr" gap="xs" wrap="nowrap">
         <Image src={robotAvatar} alt="ChatMate robot" w={40} h={40} fit="contain" />
 
         <Title order={4} c="var(--color-surface)">
@@ -20,7 +39,7 @@ const ChatSidebar = () => {
         שיחה חדשה
       </Button>
 
-      <Menu width="target">
+      <Menu defaultOpened closeOnClickOutside={false} closeOnItemClick={false} width="target">
         <Menu.Target>
           <Button
             dir="ltr"
@@ -35,9 +54,36 @@ const ChatSidebar = () => {
           </Button>
         </Menu.Target>
         <Menu.Dropdown className="chatMenuDropdown">
-          {historyModel.conversations.map((conversation) => (
-            <ChatLink key={conversation.id} title={conversation.title} time={conversation.time} />
-          ))}
+          <ScrollArea.Autosize
+            type="never"
+            mah="calc(100vh - 230px)"
+            offsetScrollbars={false}
+            scrollbars="y"
+            classNames={{ viewport: "chatHistoryViewport" }}
+          >
+            {historyModel.error ? (
+              <Text c="var(--color-danger)" size="sm" p="xs">
+                {historyModel.error}
+              </Text>
+            ) : historyModel.isLoading ? (
+              <Text c="var(--color-muted)" size="sm" p="xs">
+                טוען שיחות...
+              </Text>
+            ) : historyModel.chats.length ? (
+              historyModel.chats.map((chat) => (
+                <ChatLink
+                  key={chat.id}
+                  chat={chat}
+                  isActive={chat.id === activeChatId}
+                  onSelect={() => setActiveChatId(chat.id)}
+                />
+              ))
+            ) : (
+              <Text c="var(--color-muted)" size="sm" p="xs">
+                אין שיחות להצגה
+              </Text>
+            )}
+          </ScrollArea.Autosize>
         </Menu.Dropdown>
       </Menu>
 
@@ -49,11 +95,12 @@ const ChatSidebar = () => {
         className="chatSidebarButton"
         justify="flex-start"
         leftSection={<IconLogout size={18} />}
+        onClick={handleLogout}
       >
         התנתקות
       </Button>
     </Stack>
   );
-};
+});
 
 export default ChatSidebar;
