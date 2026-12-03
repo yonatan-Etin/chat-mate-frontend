@@ -9,7 +9,10 @@ const ChatPage = () => {
 
   return (
     <Group dir="ltr" gap={0} wrap="nowrap" align="stretch" mih="100vh">
-      <ChatSidebar activeChatId={activeChatId} setActiveChatId={setActiveChatId} />
+      <ChatSidebar 
+        activeChatId={activeChatId}
+        setActiveChatId={setActiveChatId} />
+        
       <ChatMainArea />
     </Group>
   );

@@ -1,8 +1,7 @@
-import { Button, Group, Image, Menu, Stack, Text, Title } from "@mantine/core";
+import { Button, Group, Image, Menu, ScrollArea, Stack, Text, Title } from "@mantine/core";
 import { IconChevronDown, IconLogout, IconPlus } from "@tabler/icons-react";
 import { useEffect } from "react";
 import { observer } from "mobx-react-lite";
-import type { Dispatch, SetStateAction } from "react";
 import robotAvatar from "@/assets/Glossy Blue Robot Mascot Face.png";
 import { authModel } from "@/modules/auth/models/authModel";
 import ChatLink from "@/modules/chat/components/ChatLink";
@@ -10,7 +9,7 @@ import { historyModel } from "@/modules/chat/models/historyModel";
 
 interface ChatSidebarProps {
   activeChatId: string | null;
-  setActiveChatId: Dispatch<SetStateAction<string | null>>;
+  setActiveChatId: (chatId: string | null) => void;
 }
 
 const ChatSidebar = observer(({ activeChatId, setActiveChatId }: ChatSidebarProps) => {
@@ -27,7 +26,7 @@ const ChatSidebar = observer(({ activeChatId, setActiveChatId }: ChatSidebarProp
   };
 
   return (
-    <Stack flex="0 0 250px" p="md" gap="md" bg="var(--color-sidebar)">
+    <Stack h="100vh" miw={250} w={250} p="md" gap="md" bg="var(--color-sidebar)">
       <Group dir="ltr" gap="xs" wrap="nowrap">
         <Image src={robotAvatar} alt="ChatMate robot" w={40} h={40} fit="contain" />
 
@@ -55,28 +54,36 @@ const ChatSidebar = observer(({ activeChatId, setActiveChatId }: ChatSidebarProp
           </Button>
         </Menu.Target>
         <Menu.Dropdown className="chatMenuDropdown">
-          {historyModel.error ? (
-            <Text c="var(--color-danger)" size="sm" p="xs">
-              {historyModel.error}
-            </Text>
-          ) : historyModel.isLoading ? (
-            <Text c="var(--color-muted)" size="sm" p="xs">
-              טוען שיחות...
-            </Text>
-          ) : historyModel.chats.length ? (
-            historyModel.chats.map((chat) => (
-              <ChatLink
-                key={chat.id}
-                chat={chat}
-                isActive={chat.id === activeChatId}
-                onSelect={() => setActiveChatId(chat.id)}
-              />
-            ))
-          ) : (
-            <Text c="var(--color-muted)" size="sm" p="xs">
-              אין שיחות להצגה
-            </Text>
-          )}
+          <ScrollArea.Autosize
+            type="never"
+            mah="calc(100vh - 230px)"
+            offsetScrollbars={false}
+            scrollbars="y"
+            classNames={{ viewport: "chatHistoryViewport" }}
+          >
+            {historyModel.error ? (
+              <Text c="var(--color-danger)" size="sm" p="xs">
+                {historyModel.error}
+              </Text>
+            ) : historyModel.isLoading ? (
+              <Text c="var(--color-muted)" size="sm" p="xs">
+                טוען שיחות...
+              </Text>
+            ) : historyModel.chats.length ? (
+              historyModel.chats.map((chat) => (
+                <ChatLink
+                  key={chat.id}
+                  chat={chat}
+                  isActive={chat.id === activeChatId}
+                  onSelect={() => setActiveChatId(chat.id)}
+                />
+              ))
+            ) : (
+              <Text c="var(--color-muted)" size="sm" p="xs">
+                אין שיחות להצגה
+              </Text>
+            )}
+          </ScrollArea.Autosize>
         </Menu.Dropdown>
       </Menu>
 

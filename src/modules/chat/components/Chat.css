@@ -2,10 +2,6 @@
   border-bottom: 1px solid var(--color-border);
 }
 
-.chatInputArea {
-  border-top: 1px solid var(--color-border);
-}
-
 .chatInput {
   height: 44px;
   border-color: var(--color-border);
@@ -34,4 +30,8 @@
 .chatMenuItem:hover,
 .chatMenuItemActive {
   background: var(--color-sidebar-active);
+}
+
+.chatHistoryViewport {
+  overflow-x: hidden;
 }
