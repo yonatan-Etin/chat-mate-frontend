@@ -6,23 +6,20 @@ import robotAvatar from "@/assets/Glossy Blue Robot Mascot Face.png";
 import { authModel } from "@/modules/auth/models/authModel";
 import ChatLink from "@/modules/chat/components/ChatLink";
 import { historyModel } from "@/modules/chat/models/historyModel";
+import type { ChatType } from "@/modules/chat/types/chatTypes";
 
 interface ChatSidebarProps {
   activeChatId: string | null;
-  setActiveChatId: (chatId: string | null) => void;
-  setIsTemporary: (isTemporary: boolean) => void;
+  selectChat: (chat: ChatType) => void;
 }
 
-const ChatSidebar = observer(({ activeChatId, setActiveChatId, setIsTemporary }: ChatSidebarProps) => {
+const ChatSidebar = observer(({ activeChatId, selectChat }: ChatSidebarProps) => {
   useEffect(() => {
-    setActiveChatId(historyModel.addChat());
-    setIsTemporary(true);
     historyModel.loadChats();
   }, []);
 
   const handleNewChat = () => {
-    setActiveChatId(historyModel.addChat());
-    setIsTemporary(true);
+    selectChat(historyModel.addChat());
   };
 
   const handleLogout = () => {
@@ -84,7 +81,7 @@ const ChatSidebar = observer(({ activeChatId, setActiveChatId, setIsTemporary }:
                   key={chat.id}
                   chat={chat}
                   isActive={chat.id === activeChatId}
-                  onSelect={() => setActiveChatId(chat.id)}
+                  onSelect={() => selectChat(chat)}
                 />
               ))
             ) : (

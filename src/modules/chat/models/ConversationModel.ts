@@ -13,6 +13,7 @@ interface IConversationModel {
   loadMessages(): Promise<void>;
   sendMessage(chatId: string, content: string): Promise<string | null>;
   setDraftMessages(message: string): void;
+  setIsTemporary(isTemporary: boolean): void;
   dispose(): void;
   clearError(): void;
   persistChat(): void;
@@ -66,6 +67,10 @@ class ConversationModel implements IConversationModel {
 
   get isTemporary() {
     return this._isTemporary;
+  }
+
+  setIsTemporary(isTemporary: boolean) {
+    this._isTemporary = isTemporary;
   }
 
   async loadMessages(load: (chatId: string) => Promise<ChatMessageType[]>) {

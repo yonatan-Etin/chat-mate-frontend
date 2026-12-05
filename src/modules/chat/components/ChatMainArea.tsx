@@ -7,9 +7,10 @@ import InputArea from "@/modules/chat/components/InputArea";
 interface ChatMainAreaProps {
   activeChatId: string | null;
   isTemporary: boolean;
+  title: string;
 }
 
-const ChatMainArea = ({ activeChatId, isTemporary }: ChatMainAreaProps) => {
+const ChatMainArea = ({ activeChatId, isTemporary, title }: ChatMainAreaProps) => {
   return (
     <Stack flex={1} miw={0} gap={0} bg="var(--color-surface)">
       {activeChatId === null ? (
@@ -21,7 +22,7 @@ const ChatMainArea = ({ activeChatId, isTemporary }: ChatMainAreaProps) => {
         </Stack>
       ) : (
         <>
-          <ChatHeader isTemporary={isTemporary} />
+          <ChatHeader isTemporary={isTemporary} title={title} />
           <ConversationArea />
           <InputArea />
         </>

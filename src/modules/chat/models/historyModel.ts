@@ -1,6 +1,7 @@
 import { makeAutoObservable, runInAction } from "mobx";
 import type { ChatType } from "@/modules/chat/types/chatTypes";
 import { loadChatsApi } from "@/modules/chat/services/chatApi";
+import { DEFAULT_TEMPORARY_CHAT_TITLE } from "@/modules/chat/utils/const";
 
 interface IHistoryModel {
   readonly activeChatId: string | null;
@@ -8,7 +9,7 @@ interface IHistoryModel {
   readonly isLoading: boolean;
   readonly error: string | null;
 
-  addChat(): string;
+  addChat(): ChatType;
   deleteChat(chatId: string): Promise<void>;
   loadChats(): Promise<void>;
   setChatId(chatId: string): void;
@@ -46,14 +47,14 @@ class HistoryModel implements IHistoryModel {
     return this._error;
   }
 
-  addChat(): string {
+  addChat(): ChatType {
     const temporaryChat: ChatType = {
       id: crypto.randomUUID(),
       messages: [],
-      title: "שיחה כללית",
+      title: DEFAULT_TEMPORARY_CHAT_TITLE,
       createdAt: new Date(),
     };
-    return temporaryChat.id;
+    return temporaryChat;
   }
 
   async deleteChat(chatId: string) {
@@ -79,7 +80,7 @@ class HistoryModel implements IHistoryModel {
     }
   }
 
-  async loadChats(): Promise<ChatType[]> {
+  async loadChats(): Promise<void> {
     this._isLoading = true;
     this._error = null;
 
@@ -88,12 +89,11 @@ class HistoryModel implements IHistoryModel {
       runInAction(() => {
         this._chats = chats;
       });
-      return chats;
     } catch (error) {
       runInAction(() => {
         this._error = error instanceof Error ? error.message : "טעינת השיחות נכשלה. נסו שוב.";
       });
-      return [];
+
     } finally {
       runInAction(() => {
         this._isLoading = false;

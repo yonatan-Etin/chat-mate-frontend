@@ -3,14 +3,15 @@ import { IconTrash } from "@tabler/icons-react";
 
 interface ChatHeaderProps {
   isTemporary: boolean;
+  title: string;
 }
 
-const ChatHeader = ({ isTemporary }: ChatHeaderProps) => {
+const ChatHeader = ({ isTemporary, title }: ChatHeaderProps) => {
   return (
     <Group dir="ltr" justify="space-between" px="lg" h={66} className="chatHeader">
 
       <Title order={4} c="var(--color-ink)">
-        רעיונות לפרויקט
+        {title}
       </Title>
 
       <ActionIcon
