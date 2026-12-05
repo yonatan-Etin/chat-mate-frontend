@@ -3,7 +3,6 @@ import type { ChatMessageType, ChatType } from "@/modules/chat/types/chatTypes";
 
 interface IConversationModel {
   readonly activeChatId: string | null;
-  readonly chat: ChatType;
   readonly messages: ChatMessageType[];
   readonly isLoading: boolean;
   readonly error: string | null;
@@ -11,33 +10,30 @@ interface IConversationModel {
   readonly loadingReply: boolean;
   readonly isTemporary: boolean;
 
-  loadMessages(load: (chatId: string) => Promise<ChatMessageType[]>): Promise<void>;
-  sendMessage(send: (chatId: string, content: string) => Promise<ChatMessageType>): Promise<boolean>;
+  loadMessages(): Promise<void>;
+  sendMessage(chatId: string, content: string): Promise<string | null>;
   setDraftMessages(message: string): void;
   dispose(): void;
   clearError(): void;
-  persistChat(persist: (chat: ChatType) => Promise<ChatType>): Promise<boolean>;
+  persistChat(): void;
 }
 
 class ConversationModel implements IConversationModel {
   private _activeChatId: string | null;
-  private _chat: ChatType;
   private _messages: ChatMessageType[] = [];
   private _isLoading = false;
   private _error: string | null = null;
-  private _draftMessage = "";
-  private _loadingReply = false;
-  private _isTemporary: boolean;
+  private _draftMessage: string = "";
+  private _loadingReply: boolean = false;
+  private _isTemporary: boolean = true;
 
-  private constructor(chat: ChatType, isTemporary = false) {
-    this._chat = chat;
-    this._activeChatId = chat.id;
-    this._isTemporary = isTemporary;
+  private constructor(initialChatId: string) {
+    this._activeChatId = initialChatId;
     makeAutoObservable(this);
   }
 
-  static create(chat: ChatType, isTemporary = false) {
-    return new ConversationModel(chat, isTemporary);
+  static create(initialChatId: string) {
+    return new ConversationModel(initialChatId);
   }
 
   get activeChatId() {
@@ -136,7 +132,7 @@ class ConversationModel implements IConversationModel {
     this._error = null;
   }
 
-  async persistChat(persist: (chat: ChatType) => Promise<ChatType>) {
+  async persistChat(persist: (chat: string) => Promise<string>) {
     if (!this._isTemporary) return true;
 
     this._isLoading = true;

@@ -1,6 +1,6 @@
 import { makeAutoObservable, runInAction } from "mobx";
 import type { ChatType } from "@/modules/chat/types/chatTypes";
-import { createChatApi, loadChatsApi } from "@/modules/chat/services/chatApi";
+import { loadChatsApi } from "@/modules/chat/services/chatApi";
 
 interface IHistoryModel {
   readonly activeChatId: string | null;
@@ -8,27 +8,26 @@ interface IHistoryModel {
   readonly isLoading: boolean;
   readonly error: string | null;
 
-  addChat(title: string): Promise<ChatType | null>;
-  deleteChat(chatId: string): void;
-  loadChats(): Promise<ChatType[]>;
-  setChatId(chatId: string | null): void;
+  addChat(): string;
+  deleteChat(chatId: string): Promise<void>;
+  loadChats(): Promise<void>;
+  setChatId(chatId: string): void;
   clearError(): void;
 }
 
 class HistoryModel implements IHistoryModel {
   private _activeChatId: string | null = null;
-  private _chats: ChatType[] = [
-    
-  ];
+  private _chats: ChatType[] = [];
   private _isLoading = false;
   private _error: string | null = null;
 
-  private constructor() {
+  private constructor(initialChatId: string | null = null) {
+    this._activeChatId = initialChatId;
     makeAutoObservable(this);
   }
 
-  static create() {
-    return new HistoryModel();
+  static create(initialChatId: string | null = null): IHistoryModel {
+    return new HistoryModel(initialChatId);
   }
 
   get activeChatId() {
@@ -47,33 +46,36 @@ class HistoryModel implements IHistoryModel {
     return this._error;
   }
 
-  async addChat(title: string): Promise<ChatType | null> {
+  addChat(): string {
+    const temporaryChat: ChatType = {
+      id: crypto.randomUUID(),
+      messages: [],
+      title: "שיחה כללית",
+      createdAt: new Date(),
+    };
+    return temporaryChat.id;
+  }
+
+  async deleteChat(chatId: string) {
     this._isLoading = true;
     this._error = null;
 
     try {
-      const chat = await createChatApi(title);
+      await deleteChatApi(chatId);
       runInAction(() => {
-        this._chats.unshift(chat);
-        this._activeChatId = chat.id;
+        this._chats = this._chats.filter((chat) => chat.id !== chatId);
+        if (this._activeChatId === chatId) {
+          this._activeChatId = null;
+        }
       });
-      return chat;
-    } catch {
+    } catch (error) {
       runInAction(() => {
-        this._error = "יצירת השיחה נכשלה. נסו שוב.";
+        this._error = error instanceof Error ? error.message : "מחיקת השיחה נכשלה. נסו שוב.";
       });
-      return null;
     } finally {
       runInAction(() => {
         this._isLoading = false;
       });
-    }
-  }
-
-  deleteChat(chatId: string) {
-    this._chats = this._chats.filter((chat) => chat.id !== chatId);
-    if (this._activeChatId === chatId) {
-      this._activeChatId = null;
     }
   }
 

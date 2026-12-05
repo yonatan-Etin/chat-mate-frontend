@@ -1,14 +1,31 @@
-import { Stack } from "@mantine/core";
+import { Stack, Text } from "@mantine/core";
+import { IconMessages } from "@tabler/icons-react";
 import ChatHeader from "@/modules/chat/components/ChatHeader";
 import ConversationArea from "@/modules/chat/components/ConversationArea";
 import InputArea from "@/modules/chat/components/InputArea";
 
-const ChatMainArea = () => {
+interface ChatMainAreaProps {
+  activeChatId: string | null;
+  isTemporary: boolean;
+}
+
+const ChatMainArea = ({ activeChatId, isTemporary }: ChatMainAreaProps) => {
   return (
     <Stack flex={1} miw={0} gap={0} bg="var(--color-surface)">
-      <ChatHeader />
-      <ConversationArea />
-      <InputArea />
+      {activeChatId === null ? (
+        <Stack flex={1} align="center" justify="center" ta="center" gap="sm" p="xl">
+          <IconMessages size={96} stroke={1.2} color="var(--color-primary)" aria-hidden="true" />
+          <Text c="var(--color-muted)" maw={320}>
+            בחרו שיחה מהרשימה או לחצו על ״שיחה חדשה״ כדי להתחיל.
+          </Text>
+        </Stack>
+      ) : (
+        <>
+          <ChatHeader isTemporary={isTemporary} />
+          <ConversationArea />
+          <InputArea />
+        </>
+      )}
     </Stack>
   );
 };

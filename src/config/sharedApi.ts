@@ -17,4 +17,21 @@ apiClient.interceptors.request.use((config) => {
   return config;
 });
 
+apiClient.interceptors.response.use(
+  (response) => response,
+  (error: unknown) => {
+    if (
+      axios.isAxiosError(error) &&
+      error.response?.status === 401 &&
+      error.config?.url !== "/auth/login" &&
+      localStorage.getItem("token")
+    ) {
+      localStorage.removeItem("token");
+      window.location.replace("/login");
+    }
+
+    return Promise.reject(error);
+  },
+);
+
 export default apiClient;

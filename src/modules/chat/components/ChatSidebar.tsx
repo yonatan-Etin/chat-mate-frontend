@@ -10,16 +10,20 @@ import { historyModel } from "@/modules/chat/models/historyModel";
 interface ChatSidebarProps {
   activeChatId: string | null;
   setActiveChatId: (chatId: string | null) => void;
+  setIsTemporary: (isTemporary: boolean) => void;
 }
 
-const ChatSidebar = observer(({ activeChatId, setActiveChatId }: ChatSidebarProps) => {
+const ChatSidebar = observer(({ activeChatId, setActiveChatId, setIsTemporary }: ChatSidebarProps) => {
   useEffect(() => {
-    const onReload = async () => {
-      await historyModel.loadChats();
-    };
-
-    onReload();
+    setActiveChatId(historyModel.addChat());
+    setIsTemporary(true);
+    historyModel.loadChats();
   }, []);
+
+  const handleNewChat = () => {
+    setActiveChatId(historyModel.addChat());
+    setIsTemporary(true);
+  };
 
   const handleLogout = () => {
     authModel.logout();
@@ -35,7 +39,12 @@ const ChatSidebar = observer(({ activeChatId, setActiveChatId }: ChatSidebarProp
         </Title>
       </Group>
 
-      <Button leftSection={<IconPlus size={18} />} bg="var(--color-primary)" className="chatPrimaryButton">
+      <Button
+        leftSection={<IconPlus size={18} />}
+        bg="var(--color-primary)"
+        className="chatPrimaryButton"
+        onClick={handleNewChat}
+      >
         שיחה חדשה
       </Button>
 

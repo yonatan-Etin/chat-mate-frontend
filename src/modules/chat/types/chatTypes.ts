@@ -5,13 +5,13 @@ export enum UserRole {
 
 export interface ChatType {
 	id: string;
+	messages: ChatMessageType[];
 	title: string;
 	createdAt: Date;
 }
 
 export interface ChatMessageType {
 	id: string;
-	chatId: string;
 	role: UserRole;
 	content: string;
 	createdAt: Date;

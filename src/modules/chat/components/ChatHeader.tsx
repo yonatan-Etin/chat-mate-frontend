@@ -1,7 +1,11 @@
 import { ActionIcon, Group, Title } from "@mantine/core";
 import { IconTrash } from "@tabler/icons-react";
 
-const ChatHeader = () => {
+interface ChatHeaderProps {
+  isTemporary: boolean;
+}
+
+const ChatHeader = ({ isTemporary }: ChatHeaderProps) => {
   return (
     <Group dir="ltr" justify="space-between" px="lg" h={66} className="chatHeader">
 
@@ -9,7 +13,12 @@ const ChatHeader = () => {
         רעיונות לפרויקט
       </Title>
 
-      <ActionIcon variant="subtle" color="var(--color-muted)" aria-label="מחק שיחה">
+      <ActionIcon
+        variant="subtle"
+        color="var(--color-muted)"
+        aria-label="מחק שיחה"
+        disabled={isTemporary}
+      >
         <IconTrash size={20} />
       </ActionIcon>
       
