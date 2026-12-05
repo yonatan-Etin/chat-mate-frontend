@@ -10,7 +10,7 @@ import type { ChatType } from "@/modules/chat/types/chatTypes";
 
 interface ChatSidebarProps {
   activeChatId: string | null;
-  selectChat: (chat: ChatType) => void;
+  selectChat: (chat: ChatType) => Promise<void>;
 }
 
 const ChatSidebar = observer(({ activeChatId, selectChat }: ChatSidebarProps) => {
@@ -18,8 +18,8 @@ const ChatSidebar = observer(({ activeChatId, selectChat }: ChatSidebarProps) =>
     historyModel.loadChats();
   }, []);
 
-  const handleNewChat = () => {
-    selectChat(historyModel.addChat());
+  const handleNewChat = async () => {
+    await selectChat(historyModel.addChat());
   };
 
   const handleLogout = () => {
@@ -27,7 +27,7 @@ const ChatSidebar = observer(({ activeChatId, selectChat }: ChatSidebarProps) =>
   };
 
   return (
-    <Stack h="100vh" miw={250} w={250} p="md" gap="md" bg="var(--color-sidebar)">
+    <Stack h="100%" miw={250} w={250} p="md" gap="md" bg="var(--color-sidebar)">
       <Group dir="ltr" gap="xs" wrap="nowrap">
         <Image src={robotAvatar} alt="ChatMate robot" w={40} h={40} fit="contain" />
 

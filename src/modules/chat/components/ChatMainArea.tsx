@@ -3,16 +3,33 @@ import { IconMessages } from "@tabler/icons-react";
 import ChatHeader from "@/modules/chat/components/ChatHeader";
 import ConversationArea from "@/modules/chat/components/ConversationArea";
 import InputArea from "@/modules/chat/components/InputArea";
+import type ConversationModel from "@/modules/chat/models/ConversationModel";
 
 interface ChatMainAreaProps {
   activeChatId: string | null;
   isTemporary: boolean;
   title: string;
+  conversationModel: ConversationModel | null;
+  onSendMessage: (chatId: string) => Promise<void>;
 }
 
-const ChatMainArea = ({ activeChatId, isTemporary, title }: ChatMainAreaProps) => {
+const ChatMainArea = ({
+  activeChatId,
+  isTemporary,
+  title,
+  conversationModel,
+  onSendMessage,
+}: ChatMainAreaProps) => {
   return (
-    <Stack flex={1} miw={0} gap={0} bg="var(--color-surface)">
+    <Stack
+      flex={1}
+      h="100%"
+      miw={0}
+      mih={0}
+      gap={0}
+      bg="var(--color-surface)"
+      style={{ overflow: "hidden" }}
+    >
       {activeChatId === null ? (
         <Stack flex={1} align="center" justify="center" ta="center" gap="sm" p="xl">
           <IconMessages size={96} stroke={1.2} color="var(--color-primary)" aria-hidden="true" />
@@ -23,8 +40,12 @@ const ChatMainArea = ({ activeChatId, isTemporary, title }: ChatMainAreaProps) =
       ) : (
         <>
           <ChatHeader isTemporary={isTemporary} title={title} />
-          <ConversationArea />
-          <InputArea />
+          <ConversationArea conversationModel={conversationModel} />
+          <InputArea
+            activeChatId={activeChatId}
+            conversationModel={conversationModel}
+            onSendMessage={onSendMessage}
+          />
         </>
       )}
     </Stack>

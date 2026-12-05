@@ -1,18 +1,62 @@
-import { Stack, Text, Title } from "@mantine/core";
+import { Avatar, Group, Loader, Paper, Stack, Text, Title } from "@mantine/core";
 import { IconMessages } from "@tabler/icons-react";
+import { useEffect } from "react";
+import { observer } from "mobx-react-lite";
+import ConversationModel from "@/modules/chat/models/ConversationModel";
+import robotAvatar from "@/assets/Glossy Blue Robot Mascot Face.png";
+import MessageBubble from "@/modules/chat/components/MessageBubble";
 
-const ConversationArea = () => {
+interface ConversationAreaProps {
+  conversationModel: ConversationModel | null;
+}
+
+const ConversationArea = observer(({ conversationModel }: ConversationAreaProps) => {
+  const messages = conversationModel ? conversationModel.messages : [];
+
+  useEffect(() => {
+    const scrollArea = document.getElementById("conversation-scroll-area");
+    if (scrollArea) scrollArea.scrollTop = scrollArea.scrollHeight;
+  }, [conversationModel, conversationModel?.activeChatId, conversationModel?.loadingReply, messages.length]);
+
   return (
-    <Stack flex={1} align="center" justify="center" ta="center" gap="sm" p="xl">
-      <IconMessages size={96} stroke={1.2} color="var(--color-primary)" aria-hidden="true" />
-      <Title order={3} c="var(--color-ink)">
-        אין שיחה נבחרת
-      </Title>
-      <Text c="var(--color-muted)" maw={320}>
-        בחרו שיחה מהרשימה או לחצו על ״שיחה חדשה״ כדי להתחיל.
-      </Text>
+    <Stack
+      id="conversation-scroll-area"
+      flex={1}
+      mih={0}
+      gap="md"
+      p="xl"
+      className="chatConversationArea"
+      style={{ overflowY: "auto" }}
+    >
+      {conversationModel?.isLoading && messages.length === 0 ? (
+        <Group flex={1} justify="center">
+          <Loader size="sm" />
+        </Group>
+      ) : messages.length === 0 ? (
+        <Stack flex={1} align="center" justify="center" ta="center" gap="sm">
+          <IconMessages size={96} stroke={1.2} color="var(--color-primary)" aria-hidden="true" />
+          <Title order={3} c="var(--color-ink)">
+            No message history, say hi!
+          </Title>
+        </Stack>
+      ) : (
+        messages.map((message) => <MessageBubble key={message.id} message={message} />)
+      )}
+      {conversationModel?.loadingReply && (
+        <Group w="100%" wrap="nowrap" align="flex-end">
+          <Avatar src={robotAvatar} alt="ChatMate" size={44} />
+          <Paper p="md" radius="xl" bg="var(--color-message-assistant)">
+            <Loader size="sm" />
+          </Paper>
+        </Group>
+      )}
+      {conversationModel?.error && (
+        <Text c="var(--color-danger)" role="alert">
+          {conversationModel.error}
+        </Text>
+      )}
     </Stack>
   );
-};
+});
 
 export default ConversationArea;

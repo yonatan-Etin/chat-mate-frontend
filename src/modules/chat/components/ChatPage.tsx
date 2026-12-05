@@ -19,18 +19,48 @@ const ChatPage = observer(() => {
     setConversationModel(ConversationModel.create(initialChat.id));
   }, []);
 
-  const selectChat = (chat: ChatType) => {
-    const model = ConversationModel.create(chat.id);
+  const selectChat = async (chat: ChatType) => {
+    const newConversationModel = ConversationModel.create(chat.id);
     const isPersisted = historyModel.chats.some((historyChat) => historyChat.id === chat.id);
-    model.setIsTemporary(!isPersisted);
+    newConversationModel.setIsTemporary(!isPersisted);
     setActiveChatId(chat.id);
-    setConversationModel(model);
+    setConversationModel(newConversationModel);
+    if (!newConversationModel.isTemporary) {
+      await newConversationModel.loadMessages();
+    }
   };
+
+  const handleSendMessage = async (chatId: string) => {
+    const newConversationModel = conversationModel;
+    if (!newConversationModel || newConversationModel.isLoading || newConversationModel.loadingReply) return;
+
+    const shouldPersist = newConversationModel.isTemporary;
+    const messageChatId = shouldPersist ? await newConversationModel.persistChat() : chatId;
+    if (!messageChatId) return;
+
+    if (shouldPersist) {
+      setActiveChatId(messageChatId);
+    }
+
+    await newConversationModel.sendMessage(messageChatId);
+    if (shouldPersist) {
+      await historyModel.loadChats();
+    }
+  };
+
   const activeChatTitle =
     historyModel.chats.find((chat) => chat.id === activeChatId)?.title ?? DEFAULT_TEMPORARY_CHAT_TITLE;
 
   return (
-    <Group dir="ltr" gap={0} wrap="nowrap" align="stretch" mih="100vh">
+    <Group
+      dir="ltr"
+      gap={0}
+      wrap="nowrap"
+      align="stretch"
+      h="100dvh"
+      mih={0}
+      style={{ overflow: "hidden" }}
+    >
       <ChatSidebar
         activeChatId={activeChatId}
         selectChat={selectChat}
@@ -40,6 +70,8 @@ const ChatPage = observer(() => {
         activeChatId={activeChatId}
         isTemporary={conversationModel?.isTemporary ?? false}
         title={activeChatTitle}
+        conversationModel={conversationModel}
+        onSendMessage={handleSendMessage}
       />
     </Group>
   );

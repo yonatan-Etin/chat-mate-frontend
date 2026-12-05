@@ -1,5 +1,7 @@
 import { makeAutoObservable, runInAction } from "mobx";
-import type { ChatMessageType, ChatType } from "@/modules/chat/types/chatTypes";
+import { createChatApi, loadChatApi, sendMessageApi } from "@/modules/chat/services/chatApi";
+import { messageRole, type ChatMessageType } from "@/modules/chat/types/chatTypes";
+import { DEFAULT_TEMPORARY_CHAT_TITLE } from "@/modules/chat/utils/const";
 
 interface IConversationModel {
   readonly activeChatId: string | null;
@@ -11,12 +13,12 @@ interface IConversationModel {
   readonly isTemporary: boolean;
 
   loadMessages(): Promise<void>;
-  sendMessage(chatId: string, content: string): Promise<string | null>;
-  setDraftMessages(message: string): void;
+  sendMessage(chatId: string): Promise<boolean>;
+  setDraftMessage(message: string): void;
   setIsTemporary(isTemporary: boolean): void;
   dispose(): void;
   clearError(): void;
-  persistChat(): void;
+  persistChat(): Promise<string | null>;
 }
 
 class ConversationModel implements IConversationModel {
@@ -39,10 +41,6 @@ class ConversationModel implements IConversationModel {
 
   get activeChatId() {
     return this._activeChatId;
-  }
-
-  get chat() {
-    return this._chat;
   }
 
   get messages() {
@@ -73,19 +71,20 @@ class ConversationModel implements IConversationModel {
     this._isTemporary = isTemporary;
   }
 
-  async loadMessages(load: (chatId: string) => Promise<ChatMessageType[]>) {
-    if (!this._activeChatId) return;
+  async loadMessages(): Promise<void> {
+    const chatId = this._activeChatId;
+    if (!chatId) return;
 
     this._isLoading = true;
     this._error = null;
     try {
-      const messages = await load(this._activeChatId);
+      const chat = await loadChatApi(chatId);
       runInAction(() => {
-        this._messages = messages;
+        this._messages = chat.messages;
       });
-    } catch {
+    } catch (error) {
       runInAction(() => {
-        this._error = "טעינת ההודעות נכשלה. נסו שוב.";
+        this._error = error instanceof Error ? error.message : "טעינת ההודעות נכשלה. נסו שוב.";
       });
     } finally {
       runInAction(() => {
@@ -94,23 +93,35 @@ class ConversationModel implements IConversationModel {
     }
   }
 
-  async sendMessage(send: (chatId: string, content: string) => Promise<ChatMessageType>) {
+  async sendMessage(chatId: string): Promise<boolean> {
     const content = this._draftMessage.trim();
-    if (!content || !this._activeChatId || this._loadingReply) return false;
+    if (!content || !chatId || this._loadingReply || this._isLoading) return false;
 
-    this._draftMessage = "";
-    this._loadingReply = true;
-    this._error = null;
+    const userMessage: ChatMessageType = {
+      id: crypto.randomUUID(),
+      role: messageRole.user,
+      content,
+      createdAt: new Date(),
+    };
+
+    runInAction(() => {
+      this._messages.push(userMessage);
+      this._loadingReply = true;
+      this._error = null;
+    });
+
     try {
-      const message = await send(this._activeChatId, content);
+      const assistantMessage = await sendMessageApi(chatId, content);
       runInAction(() => {
-        this._messages.push(message);
+        this._messages.push(assistantMessage);
+        this._draftMessage = "";
       });
       return true;
-    } catch {
+    } catch (error) {
       runInAction(() => {
+        this._messages = this._messages.filter((message) => message.id !== userMessage.id);
         this._draftMessage = content;
-        this._error = "שליחת ההודעה נכשלה. נסו שוב.";
+        this._error = error instanceof Error ? error.message : "שליחת ההודעה נכשלה. נסו שוב.";
       });
       return false;
     } finally {
@@ -120,7 +131,7 @@ class ConversationModel implements IConversationModel {
     }
   }
 
-  setDraftMessages(message: string) {
+  setDraftMessage(message: string) {
     this._draftMessage = message;
   }
 
@@ -137,24 +148,24 @@ class ConversationModel implements IConversationModel {
     this._error = null;
   }
 
-  async persistChat(persist: (chat: string) => Promise<string>) {
-    if (!this._isTemporary) return true;
+  async persistChat(): Promise<string | null> {
+    if (!this._isTemporary) return this._activeChatId;
+    if (!this._activeChatId || this._isLoading || this._loadingReply) return null;
 
     this._isLoading = true;
     this._error = null;
     try {
-      const chat = await persist(this._chat);
+      const chat = await createChatApi(DEFAULT_TEMPORARY_CHAT_TITLE);
       runInAction(() => {
-        this._chat = chat;
         this._activeChatId = chat.id;
         this._isTemporary = false;
       });
-      return true;
-    } catch {
+      return chat.id;
+    } catch (error) {
       runInAction(() => {
-        this._error = "שמירת השיחה נכשלה. נסו שוב.";
+        this._error = error instanceof Error ? error.message : "שמירת השיחה נכשלה. נסו שוב.";
       });
-      return false;
+      return null;
     } finally {
       runInAction(() => {
         this._isLoading = false;

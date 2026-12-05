@@ -10,6 +10,16 @@ export const formatDate = (date: Date): string => {
 	}).format(date);
 };
 
+export const formatTime = (date: Date | string): string => {
+	const formattedDate = new Date(date instanceof Date ? date.valueOf() : date);
+	if (Number.isNaN(formattedDate.getTime())) return "";
+
+	return new Intl.DateTimeFormat("he-IL", {
+		hour: "2-digit",
+		minute: "2-digit",
+	}).format(formattedDate);
+};
+
 export const logError = (error: unknown, fallback: string): string => {
 	if (axios.isAxiosError(error)) {
 		const responseData = error.response?.data as { message?: unknown; error?: unknown } | undefined;
