@@ -48,6 +48,14 @@ const ChatPage = observer(() => {
     }
   };
 
+  const handleDeleteChat = async (chatId: string): Promise<boolean> => {
+    const deleted = await historyModel.deleteChat(chatId);
+    if (!deleted) return false;
+
+    await selectChat(historyModel.addChat());
+    return true;
+  };
+
   const activeChatTitle =
     historyModel.chats.find((chat) => chat.id === activeChatId)?.title ?? DEFAULT_TEMPORARY_CHAT_TITLE;
 
@@ -72,6 +80,7 @@ const ChatPage = observer(() => {
         title={activeChatTitle}
         conversationModel={conversationModel}
         onSendMessage={handleSendMessage}
+        onDeleteChat={handleDeleteChat}
       />
     </Group>
   );

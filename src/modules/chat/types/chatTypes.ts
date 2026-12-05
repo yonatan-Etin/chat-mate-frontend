@@ -7,12 +7,12 @@ export interface ChatType {
 	id: string;
 	messages: ChatMessageType[];
 	title: string;
-	createdAt: Date;
+	createdAt: string;
 }
 
 export interface ChatMessageType {
 	id: string;
 	role: messageRole;
 	content: string;
-	createdAt: Date;
+	createdAt: string;
 }

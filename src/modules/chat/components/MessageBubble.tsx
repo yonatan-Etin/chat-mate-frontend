@@ -15,7 +15,7 @@ const MessageBubble = ({ message }: MessageBubbleProps) => {
 		<Group
 			w="100%"
 			wrap="nowrap"
-			align="flex-end"
+			align="flex-start"
 			justify={isUser ? "flex-end" : "flex-start"}
 		>
 			{!isUser && <Avatar src={robotAvatar} alt="ChatMate" size={44} />}

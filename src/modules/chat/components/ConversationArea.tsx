@@ -43,7 +43,7 @@ const ConversationArea = observer(({ conversationModel }: ConversationAreaProps)
         messages.map((message) => <MessageBubble key={message.id} message={message} />)
       )}
       {conversationModel?.loadingReply && (
-        <Group w="100%" wrap="nowrap" align="flex-end">
+        <Group w="100%" wrap="nowrap" align="flex-start">
           <Avatar src={robotAvatar} alt="ChatMate" size={44} />
           <Paper p="md" radius="xl" bg="var(--color-message-assistant)">
             <Loader size="sm" />

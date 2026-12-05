@@ -1,6 +1,6 @@
 import { makeAutoObservable, runInAction } from "mobx";
 import type { ChatType } from "@/modules/chat/types/chatTypes";
-import { loadChatsApi } from "@/modules/chat/services/chatApi";
+import { deleteChatApi, loadChatsApi } from "@/modules/chat/services/chatApi";
 import { DEFAULT_TEMPORARY_CHAT_TITLE } from "@/modules/chat/utils/const";
 
 interface IHistoryModel {
@@ -10,7 +10,7 @@ interface IHistoryModel {
   readonly error: string | null;
 
   addChat(): ChatType;
-  deleteChat(chatId: string): Promise<void>;
+  deleteChat(chatId: string): Promise<boolean>;
   loadChats(): Promise<void>;
   setChatId(chatId: string): void;
   clearError(): void;
@@ -52,12 +52,12 @@ class HistoryModel implements IHistoryModel {
       id: crypto.randomUUID(),
       messages: [],
       title: DEFAULT_TEMPORARY_CHAT_TITLE,
-      createdAt: new Date(),
+      createdAt: new Date().toISOString(),
     };
     return temporaryChat;
   }
 
-  async deleteChat(chatId: string) {
+  async deleteChat(chatId: string): Promise<boolean> {
     this._isLoading = true;
     this._error = null;
 
@@ -69,10 +69,12 @@ class HistoryModel implements IHistoryModel {
           this._activeChatId = null;
         }
       });
+      return true;
     } catch (error) {
       runInAction(() => {
         this._error = error instanceof Error ? error.message : "מחיקת השיחה נכשלה. נסו שוב.";
       });
+      return false;
     } finally {
       runInAction(() => {
         this._isLoading = false;

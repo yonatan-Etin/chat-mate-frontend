@@ -11,6 +11,7 @@ interface ChatMainAreaProps {
   title: string;
   conversationModel: ConversationModel | null;
   onSendMessage: (chatId: string) => Promise<void>;
+  onDeleteChat: (chatId: string) => Promise<boolean>;
 }
 
 const ChatMainArea = ({
@@ -19,6 +20,7 @@ const ChatMainArea = ({
   title,
   conversationModel,
   onSendMessage,
+  onDeleteChat,
 }: ChatMainAreaProps) => {
   return (
     <Stack
@@ -39,7 +41,11 @@ const ChatMainArea = ({
         </Stack>
       ) : (
         <>
-          <ChatHeader isTemporary={isTemporary} title={title} />
+          <ChatHeader
+            isTemporary={isTemporary}
+            title={title}
+            onDelete={() => onDeleteChat(activeChatId)}
+          />
           <ConversationArea conversationModel={conversationModel} />
           <InputArea
             activeChatId={activeChatId}

@@ -23,6 +23,14 @@ export const loadChatsApi = async (): Promise<ChatType[]> => {
 	}
 };
 
+export const deleteChatApi = async (chatId: string): Promise<void> => {
+	try {
+		await apiClient.delete(`${CHAT_PATH}/${chatId}`);
+	} catch (error) {
+		throw new Error(logError(error, "Failed to delete chat"));
+	}
+};
+
 export const loadChatApi = async (chatId: string): Promise<ChatType> => {
 	try {
 		const response = await apiClient.get(`${CHAT_PATH}/${chatId}`);

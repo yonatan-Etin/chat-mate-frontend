@@ -101,7 +101,7 @@ class ConversationModel implements IConversationModel {
       id: crypto.randomUUID(),
       role: messageRole.user,
       content,
-      createdAt: new Date(),
+      createdAt: new Date().toISOString(),
     };
 
     runInAction(() => {
