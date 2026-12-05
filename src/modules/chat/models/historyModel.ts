@@ -1,6 +1,7 @@
 import { makeAutoObservable, runInAction } from "mobx";
 import type { ChatType } from "@/modules/chat/types/chatTypes";
-import { createChatApi, loadChatsApi } from "@/modules/chat/services/chatApi";
+import { deleteChatApi, loadChatsApi } from "@/modules/chat/services/chatApi";
+import { DEFAULT_TEMPORARY_CHAT_TITLE } from "@/modules/chat/utils/const";
 
 interface IHistoryModel {
   readonly activeChatId: string | null;
@@ -8,27 +9,26 @@ interface IHistoryModel {
   readonly isLoading: boolean;
   readonly error: string | null;
 
-  addChat(title: string): Promise<ChatType | null>;
-  deleteChat(chatId: string): void;
-  loadChats(): Promise<ChatType[]>;
-  setChatId(chatId: string | null): void;
+  addChat(): ChatType;
+  deleteChat(chatId: string): Promise<boolean>;
+  loadChats(): Promise<void>;
+  setChatId(chatId: string): void;
   clearError(): void;
 }
 
 class HistoryModel implements IHistoryModel {
   private _activeChatId: string | null = null;
-  private _chats: ChatType[] = [
-    
-  ];
+  private _chats: ChatType[] = [];
   private _isLoading = false;
   private _error: string | null = null;
 
-  private constructor() {
+  private constructor(initialChatId: string | null = null) {
+    this._activeChatId = initialChatId;
     makeAutoObservable(this);
   }
 
-  static create() {
-    return new HistoryModel();
+  static create(initialChatId: string | null = null): IHistoryModel {
+    return new HistoryModel(initialChatId);
   }
 
   get activeChatId() {
@@ -47,22 +47,34 @@ class HistoryModel implements IHistoryModel {
     return this._error;
   }
 
-  async addChat(title: string): Promise<ChatType | null> {
+  addChat(): ChatType {
+    const temporaryChat: ChatType = {
+      id: crypto.randomUUID(),
+      messages: [],
+      title: DEFAULT_TEMPORARY_CHAT_TITLE,
+      createdAt: new Date().toISOString(),
+    };
+    return temporaryChat;
+  }
+
+  async deleteChat(chatId: string): Promise<boolean> {
     this._isLoading = true;
     this._error = null;
 
     try {
-      const chat = await createChatApi(title);
+      await deleteChatApi(chatId);
       runInAction(() => {
-        this._chats.unshift(chat);
-        this._activeChatId = chat.id;
+        this._chats = this._chats.filter((chat) => chat.id !== chatId);
+        if (this._activeChatId === chatId) {
+          this._activeChatId = null;
+        }
       });
-      return chat;
-    } catch {
+      return true;
+    } catch (error) {
       runInAction(() => {
-        this._error = "יצירת השיחה נכשלה. נסו שוב.";
+        this._error = error instanceof Error ? error.message : "מחיקת השיחה נכשלה. נסו שוב.";
       });
-      return null;
+      return false;
     } finally {
       runInAction(() => {
         this._isLoading = false;
@@ -70,14 +82,7 @@ class HistoryModel implements IHistoryModel {
     }
   }
 
-  deleteChat(chatId: string) {
-    this._chats = this._chats.filter((chat) => chat.id !== chatId);
-    if (this._activeChatId === chatId) {
-      this._activeChatId = null;
-    }
-  }
-
-  async loadChats(): Promise<ChatType[]> {
+  async loadChats(): Promise<void> {
     this._isLoading = true;
     this._error = null;
 
@@ -86,12 +91,11 @@ class HistoryModel implements IHistoryModel {
       runInAction(() => {
         this._chats = chats;
       });
-      return chats;
     } catch (error) {
       runInAction(() => {
         this._error = error instanceof Error ? error.message : "טעינת השיחות נכשלה. נסו שוב.";
       });
-      return [];
+
     } finally {
       runInAction(() => {
         this._isLoading = false;

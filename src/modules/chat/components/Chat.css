@@ -35,3 +35,12 @@
 .chatHistoryViewport {
   overflow-x: hidden;
 }
+
+.chatConversationArea {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.chatConversationArea::-webkit-scrollbar {
+  display: none;
+}

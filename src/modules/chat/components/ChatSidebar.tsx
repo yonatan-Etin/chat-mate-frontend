@@ -6,27 +6,28 @@ import robotAvatar from "@/assets/Glossy Blue Robot Mascot Face.png";
 import { authModel } from "@/modules/auth/models/authModel";
 import ChatLink from "@/modules/chat/components/ChatLink";
 import { historyModel } from "@/modules/chat/models/historyModel";
+import type { ChatType } from "@/modules/chat/types/chatTypes";
 
 interface ChatSidebarProps {
   activeChatId: string | null;
-  setActiveChatId: (chatId: string | null) => void;
+  selectChat: (chat: ChatType) => Promise<void>;
 }
 
-const ChatSidebar = observer(({ activeChatId, setActiveChatId }: ChatSidebarProps) => {
+const ChatSidebar = observer(({ activeChatId, selectChat }: ChatSidebarProps) => {
   useEffect(() => {
-    const onReload = async () => {
-      await historyModel.loadChats();
-    };
-
-    onReload();
+    historyModel.loadChats();
   }, []);
+
+  const handleNewChat = async () => {
+    await selectChat(historyModel.addChat());
+  };
 
   const handleLogout = () => {
     authModel.logout();
   };
 
   return (
-    <Stack h="100vh" miw={250} w={250} p="md" gap="md" bg="var(--color-sidebar)">
+    <Stack h="100%" miw={250} w={250} p="md" gap="md" bg="var(--color-sidebar)">
       <Group dir="ltr" gap="xs" wrap="nowrap">
         <Image src={robotAvatar} alt="ChatMate robot" w={40} h={40} fit="contain" />
 
@@ -35,7 +36,12 @@ const ChatSidebar = observer(({ activeChatId, setActiveChatId }: ChatSidebarProp
         </Title>
       </Group>
 
-      <Button leftSection={<IconPlus size={18} />} bg="var(--color-primary)" className="chatPrimaryButton">
+      <Button
+        leftSection={<IconPlus size={18} />}
+        bg="var(--color-primary)"
+        className="chatPrimaryButton"
+        onClick={handleNewChat}
+      >
         שיחה חדשה
       </Button>
 
@@ -75,7 +81,7 @@ const ChatSidebar = observer(({ activeChatId, setActiveChatId }: ChatSidebarProp
                   key={chat.id}
                   chat={chat}
                   isActive={chat.id === activeChatId}
-                  onSelect={() => setActiveChatId(chat.id)}
+                  onSelect={() => selectChat(chat)}
                 />
               ))
             ) : (

@@ -1,18 +1,18 @@
-export enum UserRole {
-	User = "user",
-	Assistant = "assistant",
+export enum messageRole	 {
+	user = "user",
+	assistant = "assistant",
 }
 
 export interface ChatType {
 	id: string;
+	messages: ChatMessageType[];
 	title: string;
-	createdAt: Date;
+	createdAt: string;
 }
 
 export interface ChatMessageType {
 	id: string;
-	chatId: string;
-	role: UserRole;
+	role: messageRole;
 	content: string;
-	createdAt: Date;
+	createdAt: string;
 }

@@ -1,5 +1,5 @@
 import { makeAutoObservable, runInAction } from "mobx";
-import {loginApi} from "@/modules/auth/services/authApi";
+import { loginApi } from "@/modules/auth/services/authApi";
 import type { LoginInput } from "@/modules/auth/types/authTypes";
 
 interface IAuthModel {
