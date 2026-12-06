@@ -2,7 +2,7 @@ import { Avatar, Group, Paper, Stack, Text } from "@mantine/core";
 import { IconUserFilled } from "@tabler/icons-react";
 import { messageRole, type ChatMessageType } from "@/modules/chat/types/chatTypes";
 import { formatTime } from "@/modules/chat/utils/chatUtils";
-import robotAvatar from "@/assets/Glossy Blue Robot Mascot Face.png";
+import robotAvatar from "@/assets/smallBot.png";
 
 interface MessageBubbleProps {
 	message: ChatMessageType;

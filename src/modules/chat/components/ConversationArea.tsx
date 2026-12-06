@@ -3,7 +3,7 @@ import { IconMessages } from "@tabler/icons-react";
 import { useEffect } from "react";
 import { observer } from "mobx-react-lite";
 import ConversationModel from "@/modules/chat/models/ConversationModel";
-import robotAvatar from "@/assets/Glossy Blue Robot Mascot Face.png";
+import robotAvatar from "@/assets/smallBot.png";
 import MessageBubble from "@/modules/chat/components/MessageBubble";
 
 interface ConversationAreaProps {

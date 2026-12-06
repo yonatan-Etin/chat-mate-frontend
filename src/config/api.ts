@@ -1,13 +1,13 @@
 import axios from "axios";
 
-const apiClient = axios.create({
+const api = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL,
   headers: {
     "Content-Type": "application/json",
   },
 });
 
-apiClient.interceptors.request.use((config) => {
+api.interceptors.request.use((config) => {
   const token = localStorage.getItem(`token`);
 
   if (token) {
@@ -17,7 +17,7 @@ apiClient.interceptors.request.use((config) => {
   return config;
 });
 
-apiClient.interceptors.response.use(
+api.interceptors.response.use(
   (response) => response,
   (error: unknown) => {
     if (
@@ -27,11 +27,11 @@ apiClient.interceptors.response.use(
       localStorage.getItem("token")
     ) {
       localStorage.removeItem("token");
-      window.location.replace("/login");
+      window.dispatchEvent(new Event("auth:unauthorized"));
     }
 
-    return Promise.reject(error);
+    throw error;
   },
 );
 
-export default apiClient;
+export default api;

@@ -10,8 +10,11 @@ interface ChatMainAreaProps {
   isTemporary: boolean;
   title: string;
   conversationModel: ConversationModel | null;
-  onSendMessage: (chatId: string) => Promise<void>;
-  onDeleteChat: (chatId: string) => Promise<boolean>;
+  onSendMessage: () => Promise<void>;
+  onDeleteChat: () => Promise<boolean>;
+  onOpenSidebar: () => void;
+  showSidebarMenu: boolean;
+  isMobileSidebarOpen: boolean;
 }
 
 const ChatMainArea = ({
@@ -21,9 +24,13 @@ const ChatMainArea = ({
   conversationModel,
   onSendMessage,
   onDeleteChat,
+  onOpenSidebar,
+  showSidebarMenu,
+  isMobileSidebarOpen,
 }: ChatMainAreaProps) => {
   return (
     <Stack
+      className={`chatMainPane${isMobileSidebarOpen ? "" : " chatMobilePaneActive"}`}
       flex={1}
       h="100%"
       miw={0}
@@ -44,11 +51,12 @@ const ChatMainArea = ({
           <ChatHeader
             isTemporary={isTemporary}
             title={title}
-            onDelete={() => onDeleteChat(activeChatId)}
+            onDelete={onDeleteChat}
+            onOpenSidebar={onOpenSidebar}
+            showSidebarMenu={showSidebarMenu}
           />
           <ConversationArea conversationModel={conversationModel} />
           <InputArea
-            activeChatId={activeChatId}
             conversationModel={conversationModel}
             onSendMessage={onSendMessage}
           />

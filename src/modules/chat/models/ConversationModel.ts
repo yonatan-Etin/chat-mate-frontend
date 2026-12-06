@@ -1,7 +1,6 @@
 import { makeAutoObservable, runInAction } from "mobx";
 import { createChatApi, loadChatApi, sendMessageApi } from "@/modules/chat/services/chatApi";
 import { messageRole, type ChatMessageType } from "@/modules/chat/types/chatTypes";
-import { DEFAULT_TEMPORARY_CHAT_TITLE } from "@/modules/chat/utils/const";
 
 interface IConversationModel {
   readonly activeChatId: string | null;
@@ -18,7 +17,7 @@ interface IConversationModel {
   setIsTemporary(isTemporary: boolean): void;
   dispose(): void;
   clearError(): void;
-  persistChat(): Promise<string | null>;
+  persistChat(title: string): Promise<string | null>;
 }
 
 class ConversationModel implements IConversationModel {
@@ -148,14 +147,14 @@ class ConversationModel implements IConversationModel {
     this._error = null;
   }
 
-  async persistChat(): Promise<string | null> {
+  async persistChat(title: string): Promise<string | null> {
     if (!this._isTemporary) return this._activeChatId;
     if (!this._activeChatId || this._isLoading || this._loadingReply) return null;
 
     this._isLoading = true;
     this._error = null;
     try {
-      const chat = await createChatApi(DEFAULT_TEMPORARY_CHAT_TITLE);
+      const chat = await createChatApi(title);
       runInAction(() => {
         this._activeChatId = chat.id;
         this._isTemporary = false;

@@ -44,3 +44,47 @@
 .chatConversationArea::-webkit-scrollbar {
   display: none;
 }
+
+.chatMobileMenuButton {
+  display: none;
+  flex: 0 0 auto;
+}
+
+.chatHeaderTitleGroup {
+  min-width: 0;
+}
+
+.chatHeaderTitle {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 760px) {
+  .chatLayout {
+    width: 100%;
+  }
+
+  .chatSidebarPane,
+  .chatMainPane {
+    display: none;
+  }
+
+  .chatSidebarPane.chatMobilePaneActive,
+  .chatMainPane.chatMobilePaneActive {
+    display: flex;
+    flex: 1 1 100%;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .chatMobileMenuButton {
+    display: inline-flex;
+  }
+
+  .chatHeader {
+    padding-left: var(--mantine-spacing-sm);
+    padding-right: var(--mantine-spacing-sm);
+  }
+}

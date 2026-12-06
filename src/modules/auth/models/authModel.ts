@@ -20,6 +20,14 @@ class AuthModel implements IAuthModel {
   private constructor() {
     makeAutoObservable(this);
     this.initializeAuth();
+
+    window.addEventListener("auth:unauthorized", () => this.logout());
+    
+    window.addEventListener("storage", (event) => {
+      if (event.key === "token" && event.newValue === null) {
+        this.logout();
+      }
+    });
   }
 
   static create() {
@@ -39,10 +47,7 @@ class AuthModel implements IAuthModel {
   }
 
   initializeAuth() {
-    const savedToken = localStorage.getItem("token");
-    if (savedToken) {
-      this._token = savedToken;
-    }
+    this._token = localStorage.getItem("token");
   }
 
   async login(input: LoginInput): Promise<boolean> {

@@ -1,6 +1,6 @@
 import { Group, Image, Stack, Text, Title } from "@mantine/core";
 import loginBackground from "@/assets/loginBackground.png";
-import robotAvatar from "@/assets/Glossy Blue Robot Mascot Face.png";
+import robotAvatar from "@/assets/regularBot.png";
 import LoginForm from "@/modules/auth/components/LoginForm";
 import "@/modules/auth/components/LoginPage.css";
 

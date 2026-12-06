@@ -2,7 +2,7 @@ import { Button, Group, Image, Menu, ScrollArea, Stack, Text, Title } from "@man
 import { IconChevronDown, IconLogout, IconPlus } from "@tabler/icons-react";
 import { useEffect } from "react";
 import { observer } from "mobx-react-lite";
-import robotAvatar from "@/assets/Glossy Blue Robot Mascot Face.png";
+import robotAvatar from "@/assets/regularBot.png";
 import { authModel } from "@/modules/auth/models/authModel";
 import ChatLink from "@/modules/chat/components/ChatLink";
 import { historyModel } from "@/modules/chat/models/historyModel";
@@ -11,9 +11,10 @@ import type { ChatType } from "@/modules/chat/types/chatTypes";
 interface ChatSidebarProps {
   activeChatId: string | null;
   selectChat: (chat: ChatType) => Promise<void>;
+  isMobileOpen: boolean;
 }
 
-const ChatSidebar = observer(({ activeChatId, selectChat }: ChatSidebarProps) => {
+const ChatSidebar = observer(({ activeChatId, selectChat, isMobileOpen }: ChatSidebarProps) => {
   useEffect(() => {
     historyModel.loadChats();
   }, []);
@@ -27,7 +28,15 @@ const ChatSidebar = observer(({ activeChatId, selectChat }: ChatSidebarProps) =>
   };
 
   return (
-    <Stack h="100%" miw={250} w={250} p="md" gap="md" bg="var(--color-sidebar)">
+    <Stack
+      className={`chatSidebarPane${isMobileOpen ? " chatMobilePaneActive" : ""}`}
+      h="100%"
+      miw={250}
+      w={250}
+      p="md"
+      gap="md"
+      bg="var(--color-sidebar)"
+    >
       <Group dir="ltr" gap="xs" wrap="nowrap">
         <Image src={robotAvatar} alt="ChatMate robot" w={40} h={40} fit="contain" />
 

@@ -1,5 +1,14 @@
 import axios from "axios";
 
+export const createChatTitle = (message: string): string => {
+	const normalizedMessage = message.trim().replace(/\s+/g, " ");
+	if (normalizedMessage.length <= 50) return normalizedMessage;
+
+	const wordBoundary = normalizedMessage.lastIndexOf(" ", 50);
+	const titleEnd = wordBoundary > 0 ? wordBoundary : 50;
+	return `${normalizedMessage.slice(0, titleEnd).trimEnd()}…`;
+};
+
 export const formatDate = (date: string): string => {
 	const createdAt = new Date(date);
 	if (Number.isNaN(createdAt.getTime())) return "—";

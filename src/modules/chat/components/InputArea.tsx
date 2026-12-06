@@ -4,24 +4,22 @@ import { observer } from "mobx-react-lite";
 import ConversationModel from "@/modules/chat/models/ConversationModel";
 
 interface InputAreaProps {
-  activeChatId: string | null;
   conversationModel: ConversationModel | null;
-  onSendMessage: (chatId: string) => Promise<void>;
+  onSendMessage: () => Promise<void>;
 }
 
-const InputArea = observer(({ activeChatId, conversationModel, onSendMessage }: InputAreaProps) => {
+const InputArea = observer(({ conversationModel, onSendMessage }: InputAreaProps) => {
   const canSend = Boolean(
-    activeChatId &&
-      conversationModel &&
+    conversationModel?.activeChatId &&
       conversationModel.draftMessage.trim() &&
       !conversationModel.isLoading &&
       !conversationModel.loadingReply,
   );
 
   const handleSend = async () => {
-    if (!activeChatId || !canSend) return;
+    if (!canSend) return;
 
-    await onSendMessage(activeChatId);
+    await onSendMessage();
   };
 
   return (
