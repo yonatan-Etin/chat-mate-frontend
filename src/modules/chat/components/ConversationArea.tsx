@@ -7,27 +7,22 @@ import robotAvatar from "@/assets/smallBot.png";
 import MessageBubble from "@/modules/chat/components/MessageBubble";
 
 interface ConversationAreaProps {
+  activeChatId: string | null;
   conversationModel: ConversationModel | null;
 }
 
-const ConversationArea = observer(({ conversationModel }: ConversationAreaProps) => {
+const ConversationArea = observer(({ activeChatId, conversationModel }: ConversationAreaProps) => {
   const messages = conversationModel ? conversationModel.messages : [];
 
   useEffect(() => {
     const scrollArea = document.getElementById("conversation-scroll-area");
-    if (scrollArea) scrollArea.scrollTop = scrollArea.scrollHeight;
-  }, [conversationModel, conversationModel?.activeChatId, conversationModel?.loadingReply, messages.length]);
+    if (scrollArea) {
+      scrollArea.scrollTop = scrollArea.scrollHeight;
+    }
+  }, [activeChatId, messages.length]);
 
   return (
-    <Stack
-      id="conversation-scroll-area"
-      flex={1}
-      mih={0}
-      gap="md"
-      p="xl"
-      className="chatConversationArea"
-      style={{ overflowY: "auto" }}
-    >
+    <Stack id="conversation-scroll-area" flex={1} mih={0} gap="md" p="xl" className="chatConversationArea">
       {conversationModel?.isLoading && messages.length === 0 ? (
         <Group flex={1} justify="center">
           <Loader size="sm" />
@@ -35,6 +30,7 @@ const ConversationArea = observer(({ conversationModel }: ConversationAreaProps)
       ) : messages.length === 0 ? (
         <Stack flex={1} align="center" justify="center" ta="center" gap="sm">
           <IconMessages size={96} stroke={1.2} color="var(--color-primary)" aria-hidden="true" />
+
           <Title order={3} c="var(--color-ink)">
             No message history, say hi!
           </Title>
@@ -42,14 +38,17 @@ const ConversationArea = observer(({ conversationModel }: ConversationAreaProps)
       ) : (
         messages.map((message) => <MessageBubble key={message.id} message={message} />)
       )}
+
       {conversationModel?.loadingReply && (
         <Group w="100%" wrap="nowrap" align="flex-start">
-          <Avatar src={robotAvatar} alt="ChatMate" size={44} />
+          <Avatar src={robotAvatar} alt="ChatMate" size={44} radius="xl" bg="var(--color-primary-soft)" />
+
           <Paper p="md" radius="xl" bg="var(--color-message-assistant)">
             <Loader size="sm" />
           </Paper>
         </Group>
       )}
+
       {conversationModel?.error && (
         <Text c="var(--color-danger)" role="alert">
           {conversationModel.error}

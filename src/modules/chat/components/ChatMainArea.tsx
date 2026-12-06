@@ -1,5 +1,6 @@
 import { Stack, Text } from "@mantine/core";
 import { IconMessages } from "@tabler/icons-react";
+import { observer } from "mobx-react-lite";
 import ChatHeader from "@/modules/chat/components/ChatHeader";
 import ConversationArea from "@/modules/chat/components/ConversationArea";
 import InputArea from "@/modules/chat/components/InputArea";
@@ -12,20 +13,18 @@ interface ChatMainAreaProps {
   conversationModel: ConversationModel | null;
   onSendMessage: () => Promise<void>;
   onDeleteChat: () => Promise<boolean>;
-  onOpenSidebar: () => void;
-  showSidebarMenu: boolean;
+  setIsMobileSidebarOpen: (isOpen: boolean) => void;
   isMobileSidebarOpen: boolean;
 }
 
-const ChatMainArea = ({
+const ChatMainArea = observer(({
   activeChatId,
   isTemporary,
   title,
   conversationModel,
   onSendMessage,
   onDeleteChat,
-  onOpenSidebar,
-  showSidebarMenu,
+  setIsMobileSidebarOpen,
   isMobileSidebarOpen,
 }: ChatMainAreaProps) => {
   return (
@@ -37,7 +36,6 @@ const ChatMainArea = ({
       mih={0}
       gap={0}
       bg="var(--color-surface)"
-      style={{ overflow: "hidden" }}
     >
       {activeChatId === null ? (
         <Stack flex={1} align="center" justify="center" ta="center" gap="sm" p="xl">
@@ -52,11 +50,13 @@ const ChatMainArea = ({
             isTemporary={isTemporary}
             title={title}
             onDelete={onDeleteChat}
-            onOpenSidebar={onOpenSidebar}
-            showSidebarMenu={showSidebarMenu}
+            setIsMobileSidebarOpen={setIsMobileSidebarOpen}
           />
-          <ConversationArea conversationModel={conversationModel} />
+          
+          <ConversationArea activeChatId={activeChatId} conversationModel={conversationModel} />
+            
           <InputArea
+            activeChatId={activeChatId}
             conversationModel={conversationModel}
             onSendMessage={onSendMessage}
           />
@@ -64,6 +64,6 @@ const ChatMainArea = ({
       )}
     </Stack>
   );
-};
+});
 
 export default ChatMainArea;

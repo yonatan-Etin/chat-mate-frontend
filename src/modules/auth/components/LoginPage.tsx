@@ -1,5 +1,4 @@
 import { Group, Image, Stack, Text, Title } from "@mantine/core";
-import loginBackground from "@/assets/loginBackground.png";
 import robotAvatar from "@/assets/regularBot.png";
 import LoginForm from "@/modules/auth/components/LoginForm";
 import "@/modules/auth/components/LoginPage.css";
@@ -15,7 +14,6 @@ const LoginPage = () => {
         mih="100vh"
         c="var(--color-ink)"
         className="loginPageLayout"
-        style={{ backgroundImage: `url("${loginBackground}")` }}
       >
         <Stack className="loginBrandPanel" align="center" justify="center" gap={0} ta="center">
           <Image

@@ -1,5 +1,11 @@
+.chatLayout {
+  overflow: hidden;
+}
+
 .chatHeader {
   border-bottom: 1px solid var(--color-border);
+  flex-wrap: nowrap;
+  min-width: 0;
 }
 
 .chatInput {
@@ -37,6 +43,7 @@
 }
 
 .chatConversationArea {
+  overflow-y: auto;
   scrollbar-width: none;
   -ms-overflow-style: none;
 }
@@ -51,13 +58,29 @@
 }
 
 .chatHeaderTitleGroup {
+  flex: 1 1 auto;
   min-width: 0;
+  overflow: hidden;
 }
 
 .chatHeaderTitle {
+  flex: 1 1 auto;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.chatDeleteButton {
+  flex: 0 0 auto;
+}
+
+.chatMessageContent {
+  white-space: pre-wrap;
+}
+
+.chatMainPane {
+  overflow: hidden;
 }
 
 @media (max-width: 760px) {

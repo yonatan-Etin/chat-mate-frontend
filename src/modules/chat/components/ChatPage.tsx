@@ -16,14 +16,14 @@ const ChatPage = observer(() => {
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
 
   useEffect(() => {
-    const initialChat = historyModel.addChat();
+    const initialChat = historyModel.createTemporaryChat();
     setActiveChatId(initialChat.id);
-    setConversationModel(ConversationModel.create(initialChat.id));
+    setConversationModel(ConversationModel.create());
   }, []);
 
   const selectChat = async (chat: ChatType) => {
     setIsMobileSidebarOpen(false);
-    const newConversationModel = ConversationModel.create(chat.id);
+    const newConversationModel = ConversationModel.create();
     const isPersisted = historyModel.chats.some((historyChat) => historyChat.id === chat.id);
 
     newConversationModel.setIsTemporary(!isPersisted);
@@ -31,7 +31,7 @@ const ChatPage = observer(() => {
     setConversationModel(newConversationModel);
 
     if (!newConversationModel.isTemporary) {
-      await newConversationModel.loadMessages();
+      await newConversationModel.loadMessages(chat.id);
     }
   };
 
@@ -51,7 +51,6 @@ const ChatPage = observer(() => {
       await newConversationModel.sendMessage(persistentId);
       await historyModel.loadChats();
     } else {
-      const activeChatId = newConversationModel.activeChatId;
       if (!activeChatId) return;
 
       await newConversationModel.sendMessage(activeChatId);
@@ -59,54 +58,41 @@ const ChatPage = observer(() => {
   };
 
   const handleDeleteChat = async (): Promise<boolean> => {
-    if (!activeChatId || conversationModel?.isTemporary) return false;
+    if (!activeChatId || conversationModel?.isTemporary) {
+      return false;
+    }
 
     const chatId = activeChatId;
     const deleted = await historyModel.deleteChat(chatId);
-    
-    if (!deleted){
-      return false;
-    } 
 
-    await selectChat(historyModel.addChat());
+    if (!deleted) {
+      return false;
+    }
+
+    await selectChat(historyModel.createTemporaryChat());
     return true;
   };
 
-  const activeChatTitle = (() => {
+  const activeChatTitle = () => {
     const activeChat = historyModel.chats.find((chat) => chat.id === activeChatId);
     if (activeChat) {
       return activeChat.title;
     }
     return DEFAULT_TEMPORARY_CHAT_TITLE;
-  })();
+  };
 
   return (
-    <Group
-      className="chatLayout"
-      dir="ltr"
-      gap={0}
-      wrap="nowrap"
-      align="stretch"
-      h="100dvh"
-      mih={0}
-      style={{ overflow: "hidden" }}
-    >
-
-      <ChatSidebar 
-        activeChatId={activeChatId} 
-        selectChat={selectChat} 
-        isMobileOpen={isMobileSidebarOpen} 
-        />
+    <Group className="chatLayout" dir="ltr" gap={0} wrap="nowrap" align="stretch" h="100dvh" mih={0}>
+      <ChatSidebar activeChatId={activeChatId} selectChat={selectChat} isMobileOpen={isMobileSidebarOpen} />
 
       <ChatMainArea
         activeChatId={activeChatId}
         isTemporary={conversationModel?.isTemporary ?? false}
-        title={activeChatTitle}
+        title={activeChatTitle()}
         conversationModel={conversationModel}
         onSendMessage={handleSendMessage}
         onDeleteChat={handleDeleteChat}
-        onOpenSidebar={() => setIsMobileSidebarOpen(true)}
-        showSidebarMenu={historyModel.chats.length > 0}
+        setIsMobileSidebarOpen={setIsMobileSidebarOpen}
         isMobileSidebarOpen={isMobileSidebarOpen}
       />
     </Group>

@@ -20,7 +20,7 @@ const ChatSidebar = observer(({ activeChatId, selectChat, isMobileOpen }: ChatSi
   }, []);
 
   const handleNewChat = async () => {
-    await selectChat(historyModel.addChat());
+    await selectChat(historyModel.createTemporaryChat());
   };
 
   const handleLogout = () => {

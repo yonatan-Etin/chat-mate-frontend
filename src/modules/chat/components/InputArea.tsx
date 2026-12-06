@@ -4,20 +4,24 @@ import { observer } from "mobx-react-lite";
 import ConversationModel from "@/modules/chat/models/ConversationModel";
 
 interface InputAreaProps {
+  activeChatId: string | null;
   conversationModel: ConversationModel | null;
   onSendMessage: () => Promise<void>;
 }
 
-const InputArea = observer(({ conversationModel, onSendMessage }: InputAreaProps) => {
+const InputArea = observer(({ activeChatId, conversationModel, onSendMessage }: InputAreaProps) => {
   const canSend = Boolean(
-    conversationModel?.activeChatId &&
-      conversationModel.draftMessage.trim() &&
-      !conversationModel.isLoading &&
-      !conversationModel.loadingReply,
+    activeChatId &&
+    conversationModel &&
+    conversationModel.draftMessage.trim() &&
+    !conversationModel.isLoading &&
+    !conversationModel.loadingReply,
   );
 
   const handleSend = async () => {
-    if (!canSend) return;
+    if (!canSend) {
+      return;
+    }
 
     await onSendMessage();
   };
@@ -37,6 +41,7 @@ const InputArea = observer(({ conversationModel, onSendMessage }: InputAreaProps
         }}
         disabled={!conversationModel || conversationModel.isLoading || conversationModel.loadingReply}
       />
+
       <ActionIcon
         type="button"
         size="lg"
