@@ -1,62 +1,85 @@
 import axios from "axios";
+import { MILLISECONDS_PER_DAY } from "@/modules/chat/utils/const";
 
 export const createChatTitle = (message: string): string => {
-	const normalizedMessage = message.trim().replace(/\s+/g, " ");
-	if (normalizedMessage.length <= 50) return normalizedMessage;
+  const normalizedMessage = message.trim().replace(/\s+/g, " ");
+  if (normalizedMessage.length <= 50) return normalizedMessage;
 
-	const wordBoundary = normalizedMessage.lastIndexOf(" ", 50);
-	const titleEnd = wordBoundary > 0 ? wordBoundary : 50;
-	return `${normalizedMessage.slice(0, titleEnd).trimEnd()}…`;
+  const wordBoundary = normalizedMessage.lastIndexOf(" ", 50);
+  const titleEnd = wordBoundary > 0 ? wordBoundary : 50;
+  return `${normalizedMessage.slice(0, titleEnd).trimEnd()}…`;
 };
 
 export const formatDate = (date: string): string => {
-	const createdAt = new Date(date);
-	if (Number.isNaN(createdAt.getTime())) return "—";
+  const createdAt = new Date(date);
+  if (Number.isNaN(createdAt.getTime())) {
+    return "—";
+  }
 
-	const now = new Date();
-	const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-	const createdDay = new Date(createdAt.getFullYear(), createdAt.getMonth(), createdAt.getDate());
-	const daysAgo = Math.round((today.getTime() - createdDay.getTime()) / (24 * 60 * 60 * 1000));
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const createdDay = new Date(createdAt.getFullYear(), createdAt.getMonth(), createdAt.getDate());
+  const daysAgo = Math.round((today.getTime() - createdDay.getTime()) / MILLISECONDS_PER_DAY);
 
-	if (daysAgo === 0) {
-		return new Intl.DateTimeFormat("he-IL", {
-			hour: "2-digit",
-			minute: "2-digit",
-			hourCycle: "h23",
-		}).format(createdAt);
-	}
+  if (daysAgo === 0) {
+    return createdAt.toLocaleTimeString("he-IL", {
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+    });
+  }
 
-	if (daysAgo === 1) return "אתמול";
+  if (daysAgo === 1) {
+    return "אתמול";
+  }
 
-	const startOfWeek = new Date(today.getFullYear(), today.getMonth(), today.getDate() - today.getDay());
-	if (createdDay >= startOfWeek && createdDay < today) {
-		return new Intl.DateTimeFormat("he-IL", { weekday: "short" }).format(createdAt);
-	}
+  const startOfWeek = new Date(today.getFullYear(), today.getMonth(), today.getDate() - today.getDay());
+  if (createdDay >= startOfWeek && createdDay < today) {
+    return createdAt.toLocaleDateString("he-IL", { weekday: "short" });
+  }
 
-	return new Intl.DateTimeFormat("he-IL", {
-		day: "2-digit",
-		month: "2-digit",
-	}).format(createdAt);
+  return createdAt.toLocaleDateString("he-IL", {
+    day: "2-digit",
+    month: "2-digit",
+  });
 };
 
 export const formatTime = (date: string): string => {
-	const formattedDate = new Date(date);
-	if (Number.isNaN(formattedDate.getTime())) return "";
+  const formattedDate = new Date(date);
+  if (Number.isNaN(formattedDate.getTime())) {
+    return "";
+  }
 
-	return new Intl.DateTimeFormat("he-IL", {
-		hour: "2-digit",
-		minute: "2-digit",
-	}).format(formattedDate);
+  return formattedDate.toLocaleTimeString("he-IL", {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
 };
 
 export const logError = (error: unknown, fallback: string): string => {
-	if (axios.isAxiosError(error)) {
-		const responseData = error.response?.data as { message?: unknown; error?: unknown } | undefined;
-		const serverMessage = responseData?.message ?? responseData?.error;
-		if (typeof serverMessage === "string") return serverMessage;
-		if (error.response) return `${fallback} (HTTP ${error.response.status})`;
-		return `${fallback}: ${error.message}`;
-	}
+  if (axios.isAxiosError(error)) {
+    const response = error.response;
 
-	return error instanceof Error ? error.message : fallback;
+    if (!response) {
+      return `${fallback}: ${error.message}`;
+    }
+
+    const responseData = response.data;
+
+    if (typeof responseData?.message === "string") {
+      return responseData.message;
+    }
+
+    if (typeof responseData?.error === "string") {
+      return responseData.error;
+    }
+
+    return `${fallback} (HTTP ${response.status})`;
+  }
+
+  if (error instanceof Error) {
+    return error.message;
+  }
+  
+  return fallback;
 };

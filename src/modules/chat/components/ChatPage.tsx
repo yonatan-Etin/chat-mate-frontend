@@ -50,6 +50,7 @@ const ChatPage = observer(() => {
       setActiveChatId(persistentId);
       await newConversationModel.sendMessage(persistentId);
       await historyModel.loadChats();
+
     } else {
       if (!activeChatId) return;
 
@@ -75,9 +76,11 @@ const ChatPage = observer(() => {
 
   const activeChatTitle = () => {
     const activeChat = historyModel.chats.find((chat) => chat.id === activeChatId);
+    
     if (activeChat) {
       return activeChat.title;
     }
+
     return DEFAULT_TEMPORARY_CHAT_TITLE;
   };
 
