@@ -1,12 +1,12 @@
 import axios from "axios";
-import { MILLISECONDS_PER_DAY } from "@/modules/chat/utils/const";
+import { MAX_CHAT_TITLE_LENGTH, MILLISECONDS_PER_DAY } from "@/modules/chat/utils/const";
 
 export const createChatTitle = (message: string): string => {
   const normalizedMessage = message.trim().replace(/\s+/g, " ");
-  if (normalizedMessage.length <= 50) return normalizedMessage;
+  if (normalizedMessage.length <= MAX_CHAT_TITLE_LENGTH) return normalizedMessage;
 
-  const wordBoundary = normalizedMessage.lastIndexOf(" ", 50);
-  const titleEnd = wordBoundary > 0 ? wordBoundary : 50;
+  const wordBoundary = normalizedMessage.lastIndexOf(" ", MAX_CHAT_TITLE_LENGTH);
+  const titleEnd = wordBoundary > 0 ? wordBoundary : MAX_CHAT_TITLE_LENGTH;
   return `${normalizedMessage.slice(0, titleEnd).trimEnd()}…`;
 };
 
@@ -85,6 +85,6 @@ export const formatError = (error: unknown): string => {
   if (error instanceof Error) {
     return error.message;
   }
-  
+
   return "";
 };

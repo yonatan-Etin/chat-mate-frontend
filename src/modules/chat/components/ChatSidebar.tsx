@@ -7,6 +7,7 @@ import { authModel } from "@/modules/auth/models/authModel";
 import ChatLink from "@/modules/chat/components/ChatLink";
 import { historyModel } from "@/modules/chat/models/historyModel";
 import type { ChatType } from "@/modules/chat/types/chatTypes";
+import { CHAT_LIST_MAX_HEIGHT, SIDEBAR_WIDTH } from "@/modules/chat/utils/const";
 
 interface ChatSidebarProps {
   activeChatId: string | null;
@@ -31,8 +32,8 @@ const ChatSidebar = observer(({ activeChatId, selectChat, isMobileOpen }: ChatSi
     <Stack
       className={`chatSidebarPane${isMobileOpen ? " chatMobilePaneActive" : ""}`}
       h="100%"
-      miw={250}
-      w={250}
+      miw={SIDEBAR_WIDTH}
+      w={SIDEBAR_WIDTH}
       p="md"
       gap="md"
       bg="var(--color-sidebar)"
@@ -68,7 +69,7 @@ const ChatSidebar = observer(({ activeChatId, selectChat, isMobileOpen }: ChatSi
             השיחות שלי
           </Button>
         </Menu.Target>
-        <Menu.Dropdown p={0} mah="calc(100vh - 230px)" className="chatMenuDropdown chatConversationArea">
+        <Menu.Dropdown p={0} mah={CHAT_LIST_MAX_HEIGHT} className="chatMenuDropdown chatConversationArea">
           {historyModel.error ? (
             <Alert color="red" withCloseButton closeButtonLabel="סגירה" onClose={() => historyModel.clearError()}>
               {historyModel.error}

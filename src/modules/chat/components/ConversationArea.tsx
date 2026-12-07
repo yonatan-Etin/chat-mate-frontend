@@ -5,6 +5,7 @@ import { observer } from "mobx-react-lite";
 import ConversationModel from "@/modules/chat/models/ConversationModel";
 import robotAvatar from "@/assets/smallBot.png";
 import MessageBubble from "@/modules/chat/components/MessageBubble";
+import { MESSAGE_AVATAR_SIZE } from "@/modules/chat/utils/const";
 
 interface ConversationAreaProps {
   activeChatId: string;
@@ -41,7 +42,7 @@ const ConversationArea = observer(({ activeChatId, conversationModel }: Conversa
 
       {conversationModel.loadingReply && (
         <Group w="100%" wrap="nowrap" align="flex-start">
-          <Avatar src={robotAvatar} alt="ChatMate" size={44} radius="xl" bg="var(--color-primary-soft)" />
+          <Avatar src={robotAvatar} alt="ChatMate" size={MESSAGE_AVATAR_SIZE} radius="xl" bg="var(--color-primary-soft)" />
 
           <Paper p="md" radius="xl" bg="var(--color-message-assistant)">
             <Loader size="sm" />
