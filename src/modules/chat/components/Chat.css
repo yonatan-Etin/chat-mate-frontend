@@ -9,10 +9,17 @@
 }
 
 .chatInput {
-  height: 44px;
+  min-height: 44px;
+  padding-block: 11px;
   border-color: var(--color-border);
   direction: rtl;
   text-align: right;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.chatInput::-webkit-scrollbar {
+  display: none;
 }
 
 .chatPrimaryButton:hover {
@@ -38,8 +45,8 @@
   background: var(--color-sidebar-active);
 }
 
-.chatHistoryViewport {
-  overflow-x: hidden;
+.chatMenuItemLabel {
+  min-width: 0;
 }
 
 .chatConversationArea {
@@ -75,8 +82,65 @@
   flex: 0 0 auto;
 }
 
-.chatMessageContent {
-  white-space: pre-wrap;
+.chatMarkdown {
+  overflow-wrap: anywhere;
+}
+
+.chatMarkdown > :first-child {
+  margin-top: 0;
+}
+
+.chatMarkdown > :last-child {
+  margin-bottom: 0;
+}
+
+.chatMarkdown p {
+  white-space: pre-line;
+}
+
+.chatMarkdown p,
+.chatMarkdown ul,
+.chatMarkdown ol,
+.chatMarkdown pre,
+.chatMarkdown blockquote {
+  margin: 0 0 0.75em;
+}
+
+.chatMarkdown ul,
+.chatMarkdown ol {
+  padding-inline-start: 1.5em;
+}
+
+.chatMarkdown code {
+  direction: ltr;
+  unicode-bidi: isolate;
+  padding: 0.15em 0.4em;
+  border-radius: 6px;
+  background: var(--color-border);
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 0.9em;
+}
+
+.chatMarkdown pre {
+  direction: ltr;
+  text-align: left;
+  overflow-x: auto;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--color-sidebar);
+  color: var(--color-surface);
+}
+
+.chatMarkdown pre code {
+  padding: 0;
+  background: transparent;
+  color: inherit;
+}
+
+.chatMarkdown blockquote {
+  padding-inline-start: 12px;
+  border-inline-start: 3px solid var(--color-primary);
+  color: var(--color-muted);
 }
 
 .chatMainPane {

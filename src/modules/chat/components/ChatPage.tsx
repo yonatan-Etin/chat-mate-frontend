@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Group } from "@mantine/core";
 import { observer } from "mobx-react-lite";
 import ChatSidebar from "@/modules/chat/components/ChatSidebar";
@@ -11,15 +11,9 @@ import { DEFAULT_TEMPORARY_CHAT_TITLE } from "@/modules/chat/utils/const";
 import "@/modules/chat/components/Chat.css";
 
 const ChatPage = observer(() => {
-  const [activeChatId, setActiveChatId] = useState<string | null>(null);
-  const [conversationModel, setConversationModel] = useState<ConversationModel | null>(null);
+  const [activeChatId, setActiveChatId] = useState<string>(() => crypto.randomUUID());
+  const [conversationModel, setConversationModel] = useState(() => ConversationModel.create());
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
-
-  useEffect(() => {
-    const initialChat = historyModel.createTemporaryChat();
-    setActiveChatId(initialChat.id);
-    setConversationModel(ConversationModel.create());
-  }, []);
 
   const selectChat = async (chat: ChatType) => {
     setIsMobileSidebarOpen(false);
@@ -37,7 +31,7 @@ const ChatPage = observer(() => {
 
   const handleSendMessage = async () => {
     const newConversationModel = conversationModel;
-    if (!newConversationModel || newConversationModel.isLoading || newConversationModel.loadingReply) {
+    if (newConversationModel.isLoading || newConversationModel.loadingReply) {
       return;
     }
 
@@ -52,14 +46,12 @@ const ChatPage = observer(() => {
       await historyModel.loadChats();
 
     } else {
-      if (!activeChatId) return;
-
       await newConversationModel.sendMessage(activeChatId);
     }
   };
 
   const handleDeleteChat = async (): Promise<boolean> => {
-    if (!activeChatId || conversationModel?.isTemporary) {
+    if (conversationModel.isTemporary) {
       return false;
     }
 
@@ -90,7 +82,7 @@ const ChatPage = observer(() => {
 
       <ChatMainArea
         activeChatId={activeChatId}
-        isTemporary={conversationModel?.isTemporary ?? false}
+        isTemporary={conversationModel.isTemporary}
         title={activeChatTitle()}
         conversationModel={conversationModel}
         onSendMessage={handleSendMessage}

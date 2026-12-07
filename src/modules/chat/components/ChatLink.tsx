@@ -15,6 +15,7 @@ const ChatLink = ({ chat, isActive, onSelect }: ChatLinkProps) => {
       dir="ltr"
       mb={6}
       className={`chatMenuItem${isActive ? " chatMenuItemActive" : ""}`}
+      classNames={{ itemLabel: "chatMenuItemLabel" }}
       onClick={onSelect}
       leftSection={<IconMessageCircle size={18} stroke={1.8} color="var(--color-surface)" aria-hidden="true" />}
       rightSection={
@@ -23,7 +24,7 @@ const ChatLink = ({ chat, isActive, onSelect }: ChatLinkProps) => {
         </Text>
       }
     >
-      <Text dir="rtl" ta="right" c="var(--color-surface)">
+      <Text dir="rtl" ta="right" size="sm" truncate="end" c="var(--color-surface)">
         {chat.title}
       </Text>
     </Menu.Item>

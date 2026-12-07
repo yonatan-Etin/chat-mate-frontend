@@ -1,5 +1,6 @@
-import { Avatar, Group, Paper, Stack, Text } from "@mantine/core";
+import { Avatar, Box, Group, Paper, Stack, Text } from "@mantine/core";
 import { IconUserFilled } from "@tabler/icons-react";
+import ReactMarkdown from "react-markdown";
 import { messageRole, type ChatMessageType } from "@/modules/chat/types/chatTypes";
 import { formatTime } from "@/modules/chat/utils/chatUtils";
 import robotAvatar from "@/assets/smallBot.png";
@@ -26,9 +27,9 @@ const MessageBubble = ({ message }: MessageBubbleProps) => {
 				bg={isUser ? "var(--color-message-user)" : "var(--color-message-assistant)"}
 			>
 				<Stack gap={4}>
-					<Text dir="rtl" ta="right" c="var(--color-ink)" className="chatMessageContent">
-						{message.content}
-					</Text>
+					<Box dir="rtl" ta="right" c="var(--color-ink)" className="chatMarkdown">
+						<ReactMarkdown>{message.content}</ReactMarkdown>
+					</Box>
 
 					<Text dir="ltr" ta={isUser ? "right" : "left"} size="xs" c="var(--color-muted)">
 						{formatTime(message.createdAt)}

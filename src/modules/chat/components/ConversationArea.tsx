@@ -7,12 +7,12 @@ import robotAvatar from "@/assets/smallBot.png";
 import MessageBubble from "@/modules/chat/components/MessageBubble";
 
 interface ConversationAreaProps {
-  activeChatId: string | null;
-  conversationModel: ConversationModel | null;
+  activeChatId: string;
+  conversationModel: ConversationModel;
 }
 
 const ConversationArea = observer(({ activeChatId, conversationModel }: ConversationAreaProps) => {
-  const messages = conversationModel ? conversationModel.messages : [];
+  const messages = conversationModel.messages;
 
   useEffect(() => {
     const scrollArea = document.getElementById("conversation-scroll-area");
@@ -23,7 +23,7 @@ const ConversationArea = observer(({ activeChatId, conversationModel }: Conversa
 
   return (
     <Stack id="conversation-scroll-area" flex={1} mih={0} gap="md" p="xl" className="chatConversationArea">
-      {conversationModel?.isLoading && messages.length === 0 ? (
+      {conversationModel.isLoading && messages.length === 0 ? (
         <Group flex={1} justify="center">
           <Loader size="sm" />
         </Group>
@@ -39,7 +39,7 @@ const ConversationArea = observer(({ activeChatId, conversationModel }: Conversa
         messages.map((message) => <MessageBubble key={message.id} message={message} />)
       )}
 
-      {conversationModel?.loadingReply && (
+      {conversationModel.loadingReply && (
         <Group w="100%" wrap="nowrap" align="flex-start">
           <Avatar src={robotAvatar} alt="ChatMate" size={44} radius="xl" bg="var(--color-primary-soft)" />
 
@@ -49,7 +49,7 @@ const ConversationArea = observer(({ activeChatId, conversationModel }: Conversa
         </Group>
       )}
 
-      {conversationModel?.error && (
+      {conversationModel.error && (
         <Alert color="red" withCloseButton closeButtonLabel="סגירה" onClose={() => conversationModel.clearError()}>
           {conversationModel.error}
         </Alert>
