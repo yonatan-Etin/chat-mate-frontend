@@ -1,4 +1,4 @@
-import { Avatar, Group, Loader, Paper, Stack, Text, Title } from "@mantine/core";
+import { Alert, Avatar, Group, Loader, Paper, Stack, Title } from "@mantine/core";
 import { IconMessages } from "@tabler/icons-react";
 import { useEffect } from "react";
 import { observer } from "mobx-react-lite";
@@ -50,9 +50,9 @@ const ConversationArea = observer(({ activeChatId, conversationModel }: Conversa
       )}
 
       {conversationModel?.error && (
-        <Text c="var(--color-danger)" role="alert">
+        <Alert color="red" withCloseButton closeButtonLabel="סגירה" onClose={() => conversationModel.clearError()}>
           {conversationModel.error}
-        </Text>
+        </Alert>
       )}
     </Stack>
   );

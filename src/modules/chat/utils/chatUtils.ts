@@ -56,12 +56,17 @@ export const formatTime = (date: string): string => {
   });
 };
 
-export const logError = (error: unknown, fallback: string): string => {
+export const formatError = (error: unknown): string => {
+  const errorMessage = error instanceof Error ? error.message : "Unknown error";
+  const status = axios.isAxiosError(error) ? error.response?.status : undefined;
+
+  console.error("Request failed", { message: errorMessage, status });
+
   if (axios.isAxiosError(error)) {
     const response = error.response;
 
     if (!response) {
-      return `${fallback}: ${error.message}`;
+      return "";
     }
 
     const responseData = response.data;
@@ -74,12 +79,12 @@ export const logError = (error: unknown, fallback: string): string => {
       return responseData.error;
     }
 
-    return `${fallback} (HTTP ${response.status})`;
+    return `HTTP ${response.status}`;
   }
 
   if (error instanceof Error) {
     return error.message;
   }
   
-  return fallback;
+  return "";
 };

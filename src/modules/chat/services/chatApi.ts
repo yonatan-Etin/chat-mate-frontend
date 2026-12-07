@@ -1,6 +1,6 @@
 import api from "@/config/api";
-import { logError } from "@/modules/chat/utils/chatUtils";
 import { messageRole } from "@/modules/chat/types/chatTypes";
+import { formatError } from "@/modules/chat/utils/chatUtils";
 import type { ChatMessageType, ChatType } from "../types/chatTypes";
 
 const CHAT_PATH = "/chat";
@@ -11,7 +11,7 @@ export const createChatApi = async (title: string): Promise<ChatType> => {
 
     return response.data;
   } catch (error) {
-    throw new Error(logError(error, "Failed to create chat"));
+    throw new Error(formatError(error));
   }
 };
 
@@ -21,7 +21,7 @@ export const loadChatsApi = async (): Promise<ChatType[]> => {
 
     return response.data;
   } catch (error) {
-    throw new Error(logError(error, "Failed to load chats"));
+    throw new Error(formatError(error));
   }
 };
 
@@ -29,7 +29,7 @@ export const deleteChatApi = async (chatId: string): Promise<void> => {
   try {
     await api.delete(`${CHAT_PATH}/${chatId}`);
   } catch (error) {
-    throw new Error(logError(error, "Failed to delete chat"));
+    throw new Error(formatError(error));
   }
 };
 
@@ -39,7 +39,7 @@ export const loadChatApi = async (chatId: string): Promise<ChatType> => {
 
     return response.data;
   } catch (error) {
-    throw new Error(logError(error, "Failed to load chat"));
+    throw new Error(formatError(error));
   }
 };
 
@@ -49,6 +49,6 @@ export const sendMessageApi = async (chatId: string, message: string): Promise<C
 
     return response.data;
   } catch (error) {
-    throw new Error(logError(error, "Failed to send message"));
+    throw new Error(formatError(error));
   }
 };

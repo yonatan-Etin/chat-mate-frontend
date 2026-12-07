@@ -78,7 +78,11 @@ class ConversationModel implements IConversationModel {
       });
     } catch (error) {
       runInAction(() => {
-        this._error = error instanceof Error ? error.message : "טעינת ההודעות נכשלה. נסו שוב.";
+        if (error instanceof Error && error.message) {
+          this._error = error.message;
+        } else {
+          this._error = "טעינת ההודעות נכשלה. נסו שוב.";
+        }
       });
     } finally {
       runInAction(() => {
@@ -118,7 +122,11 @@ class ConversationModel implements IConversationModel {
       runInAction(() => {
         this._messages = this._messages.filter((message) => message.id !== userMessage.id);
         this._draftMessage = content;
-        this._error = error instanceof Error ? error.message : "שליחת ההודעה נכשלה. נסו שוב.";
+        if (error instanceof Error && error.message) {
+          this._error = error.message;
+        } else {
+          this._error = "שליחת ההודעה נכשלה. נסו שוב.";
+        }
       });
 
       return false;
@@ -148,7 +156,7 @@ class ConversationModel implements IConversationModel {
 
     this._isLoading = true;
     this._error = null;
-    
+
     try {
       const chat = await createChatApi(title);
       runInAction(() => {
@@ -158,7 +166,11 @@ class ConversationModel implements IConversationModel {
       return chat.id;
     } catch (error) {
       runInAction(() => {
-        this._error = error instanceof Error ? error.message : "שמירת השיחה נכשלה. נסו שוב.";
+        if (error instanceof Error && error.message) {
+          this._error = error.message;
+        } else {
+          this._error = "שמירת השיחה נכשלה. נסו שוב.";
+        }
       });
 
       return null;

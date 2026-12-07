@@ -1,4 +1,4 @@
-import { Button, Group, Image, Menu, ScrollArea, Stack, Text, Title } from "@mantine/core";
+import { Alert, Button, Group, Image, Menu, ScrollArea, Stack, Text, Title } from "@mantine/core";
 import { IconChevronDown, IconLogout, IconPlus } from "@tabler/icons-react";
 import { useEffect } from "react";
 import { observer } from "mobx-react-lite";
@@ -77,9 +77,9 @@ const ChatSidebar = observer(({ activeChatId, selectChat, isMobileOpen }: ChatSi
             classNames={{ viewport: "chatHistoryViewport" }}
           >
             {historyModel.error ? (
-              <Text c="var(--color-danger)" size="sm" p="xs">
+              <Alert color="red" withCloseButton closeButtonLabel="סגירה" onClose={() => historyModel.clearError()}>
                 {historyModel.error}
-              </Text>
+              </Alert>
             ) : historyModel.isLoading ? (
               <Text c="var(--color-muted)" size="sm" p="xs">
                 טוען שיחות...

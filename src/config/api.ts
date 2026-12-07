@@ -1,4 +1,6 @@
 import axios from "axios";
+import { authModel } from "@/modules/auth/models/authModel";
+import { TOKEN_STORAGE_KEY } from "@/modules/auth/utils/const";
 
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL,
@@ -8,7 +10,7 @@ const api = axios.create({
 });
 
 api.interceptors.request.use((config) => {
-  const token = localStorage.getItem(`token`);
+  const token = localStorage.getItem(TOKEN_STORAGE_KEY);
 
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
@@ -24,10 +26,9 @@ api.interceptors.response.use(
       axios.isAxiosError(error) &&
       error.response?.status === 401 &&
       error.config?.url !== "/auth/login" &&
-      localStorage.getItem("token")
+      localStorage.getItem(TOKEN_STORAGE_KEY)
     ) {
-      localStorage.removeItem("token");
-      window.dispatchEvent(new Event("auth:unauthorized"));
+      authModel.logout();
     }
 
     throw error;

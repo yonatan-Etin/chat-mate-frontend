@@ -12,6 +12,7 @@ interface IHistoryModel {
   deleteChat(chatId: string): Promise<boolean>;
   loadChats(): Promise<void>;
   clearError(): void;
+  clear(): void;
 }
 
 class HistoryModel implements IHistoryModel {
@@ -52,10 +53,10 @@ class HistoryModel implements IHistoryModel {
 
   async deleteChat(chatId: string): Promise<boolean> {
     try {
-      this._isLoading = true;
       this._error = null;
 
       await deleteChatApi(chatId);
+
       runInAction(() => {
         this._chats = this._chats.filter((chat) => chat.id !== chatId);
       });
@@ -63,14 +64,14 @@ class HistoryModel implements IHistoryModel {
       return true;
     } catch (error) {
       runInAction(() => {
-        this._error = error instanceof Error ? error.message : "מחיקת השיחה נכשלה. נסו שוב.";
+        if (error instanceof Error && error.message) {
+          this._error = error.message;
+        } else {
+          this._error = "מחיקת השיחה נכשלה. נסו שוב.";
+        }
       });
 
       return false;
-    } finally {
-      runInAction(() => {
-        this._isLoading = false;
-      });
     }
   }
 
@@ -80,12 +81,17 @@ class HistoryModel implements IHistoryModel {
       this._error = null;
 
       const chats = await loadChatsApi();
+
       runInAction(() => {
         this._chats = chats;
       });
     } catch (error) {
       runInAction(() => {
-        this._error = error instanceof Error ? error.message : "טעינת השיחות נכשלה. נסו שוב.";
+        if (error instanceof Error && error.message) {
+          this._error = error.message;
+        } else {
+          this._error = "טעינת השיחות נכשלה. נסו שוב.";
+        }
       });
     } finally {
       runInAction(() => {
@@ -94,11 +100,13 @@ class HistoryModel implements IHistoryModel {
     }
   }
 
-  renameChat(chatId: string, title: string) {
-    this._chats = this._chats.map((chat) => (chat.id === chatId ? { ...chat, title } : chat));
+  clearError() {
+    this._error = null;
   }
 
-  clearError() {
+  clear() {
+    this._chats = [];
+    this._isLoading = false;
     this._error = null;
   }
 }

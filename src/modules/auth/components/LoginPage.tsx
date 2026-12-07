@@ -1,9 +1,17 @@
 import { Group, Image, Stack, Text, Title } from "@mantine/core";
+import { observer } from "mobx-react-lite";
+import { Navigate } from "react-router-dom";
 import robotAvatar from "@/assets/regularBot.png";
+import { authModel } from "@/modules/auth/models/authModel";
 import LoginForm from "@/modules/auth/components/LoginForm";
+import { AuthRoutes } from "@/modules/auth/utils/const";
 import "@/modules/auth/components/LoginPage.css";
 
-const LoginPage = () => {
+const LoginPage = observer(() => {
+  if (authModel.token) {
+    return <Navigate to={AuthRoutes.Chat} replace />;
+  }
+
   return (
     <main className="loginPage">
       <Group
@@ -38,6 +46,6 @@ const LoginPage = () => {
       </Group>
     </main>
   );
-};
+});
 
 export default LoginPage;
