@@ -68,7 +68,7 @@ const ChatSidebar = observer(({ activeChatId, selectChat, isMobileOpen }: ChatSi
             השיחות שלי
           </Button>
         </Menu.Target>
-        <Menu.Dropdown mah="calc(100vh - 230px)" className="chatMenuDropdown chatConversationArea">
+        <Menu.Dropdown p={0} mah="calc(100vh - 230px)" className="chatMenuDropdown chatConversationArea">
           {historyModel.error ? (
             <Alert color="red" withCloseButton closeButtonLabel="סגירה" onClose={() => historyModel.clearError()}>
               {historyModel.error}

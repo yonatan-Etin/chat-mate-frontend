@@ -6,44 +6,36 @@ import { formatTime } from "@/modules/chat/utils/chatUtils";
 import robotAvatar from "@/assets/smallBot.png";
 
 interface MessageBubbleProps {
-	message: ChatMessageType;
+  message: ChatMessageType;
 }
 
 const MessageBubble = ({ message }: MessageBubbleProps) => {
-	const isUser = (message.role === messageRole.user);
+  const isUser = message.role === messageRole.user;
 
-	return (
-		<Group
-			w="100%"
-			wrap="nowrap"
-			align="flex-start"
-			justify={isUser ? "flex-end" : "flex-start"}
-		>
-			{!isUser && <Avatar src={robotAvatar} alt="ChatMate" size={44} radius="xl" bg="var(--color-primary-soft)" />}
-			<Paper
-				maw="75%"
-				p="md"
-				radius="xl"
-				bg={isUser ? "var(--color-message-user)" : "var(--color-message-assistant)"}
-			>
-				<Stack gap={4}>
-					<Box dir="rtl" ta="right" c="var(--color-ink)" className="chatMarkdown">
-						<ReactMarkdown>{message.content}</ReactMarkdown>
-					</Box>
+  return (
+    <Group w="100%" wrap="nowrap" align="flex-start" justify={isUser ? "flex-end" : "flex-start"}>
+      {!isUser && <Avatar src={robotAvatar} alt="ChatMate" size={44} radius="xl" bg="var(--color-primary-soft)" />}
+      <Paper maw="75%" p="md" radius="xl" bg={isUser ? "var(--color-message-user)" : "var(--color-message-assistant)"}>
+        <Stack gap={4}>
 
-					<Text dir="ltr" ta={isUser ? "right" : "left"} size="xs" c="var(--color-muted)">
-						{formatTime(message.createdAt)}
-					</Text>
-				</Stack>
-			</Paper>
-			
-			{isUser && (
-				<Avatar size={44} radius="xl" bg="var(--color-primary-soft)" c="var(--color-primary)">
-					<IconUserFilled size={22} />
-				</Avatar>
-			)}
-		</Group>
-	);
+          <Box dir="rtl" ta="right" c="var(--color-ink)" className="chatMarkdown">
+            <ReactMarkdown>{message.content}</ReactMarkdown>
+          </Box>
+
+          <Text dir="ltr" ta={isUser ? "right" : "left"} size="xs" c="var(--color-muted)">
+            {formatTime(message.createdAt)}
+          </Text>
+		  
+        </Stack>
+      </Paper>
+
+      {isUser && (
+        <Avatar size={44} radius="xl" bg="var(--color-primary-soft)" c="var(--color-primary)">
+          <IconUserFilled size={22} />
+        </Avatar>
+      )}
+    </Group>
+  );
 };
 
 export default MessageBubble;

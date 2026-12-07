@@ -1,4 +1,4 @@
-import { Menu, Text } from "@mantine/core";
+import { Avatar, Menu, Text } from "@mantine/core";
 import { IconMessageCircle } from "@tabler/icons-react";
 import { formatDate } from "@/modules/chat/utils/chatUtils";
 import type { ChatType } from "../types/chatTypes";
@@ -14,12 +14,17 @@ const ChatLink = ({ chat, isActive, onSelect }: ChatLinkProps) => {
     <Menu.Item
       dir="ltr"
       mb={6}
+      px={6}
       className={`chatMenuItem${isActive ? " chatMenuItemActive" : ""}`}
       classNames={{ itemLabel: "chatMenuItemLabel" }}
       onClick={onSelect}
-      leftSection={<IconMessageCircle size={18} stroke={1.8} color="var(--color-surface)" aria-hidden="true" />}
+      leftSection={
+        <Avatar size={32} radius="xl" variant="filled" color="var(--color-sidebar-active)">
+          <IconMessageCircle size={18} stroke={1.8} aria-hidden="true" />
+        </Avatar>
+      }
       rightSection={
-        <Text dir="rtl" size="xs" c="var(--color-surface)">
+        <Text dir="rtl" size="xs" c="var(--color-sidebar-muted)">
           {formatDate(chat.createdAt)}
         </Text>
       }
