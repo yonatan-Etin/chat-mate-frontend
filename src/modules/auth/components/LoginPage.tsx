@@ -1,10 +1,17 @@
 import { Group, Image, Stack, Text, Title } from "@mantine/core";
-import loginBackground from "@/assets/loginBackground.png";
-import robotAvatar from "@/assets/Glossy Blue Robot Mascot Face.png";
+import { observer } from "mobx-react-lite";
+import { Navigate } from "react-router-dom";
+import robotAvatar from "@/assets/regularBot.png";
+import { authModel } from "@/modules/auth/models/authModel";
 import LoginForm from "@/modules/auth/components/LoginForm";
+import { AuthRoutes } from "@/modules/auth/utils/const";
 import "@/modules/auth/components/LoginPage.css";
 
-const LoginPage = () => {
+const LoginPage = observer(() => {
+  if (authModel.token) {
+    return <Navigate to={AuthRoutes.Chat} replace />;
+  }
+
   return (
     <main className="loginPage">
       <Group
@@ -15,7 +22,6 @@ const LoginPage = () => {
         mih="100vh"
         c="var(--color-ink)"
         className="loginPageLayout"
-        style={{ backgroundImage: `url("${loginBackground}")` }}
       >
         <Stack className="loginBrandPanel" align="center" justify="center" gap={0} ta="center">
           <Image
@@ -40,6 +46,6 @@ const LoginPage = () => {
       </Group>
     </main>
   );
-};
+});
 
 export default LoginPage;

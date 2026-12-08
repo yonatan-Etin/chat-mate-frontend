@@ -1,44 +1,48 @@
-import { ActionIcon, Group, TextInput } from "@mantine/core";
+import { ActionIcon, Group, Textarea } from "@mantine/core";
 import { IconSend } from "@tabler/icons-react";
 import { observer } from "mobx-react-lite";
 import ConversationModel from "@/modules/chat/models/ConversationModel";
 
 interface InputAreaProps {
-  activeChatId: string | null;
-  conversationModel: ConversationModel | null;
-  onSendMessage: (chatId: string) => Promise<void>;
+  conversationModel: ConversationModel;
+  onSendMessage: () => Promise<void>;
 }
 
-const InputArea = observer(({ activeChatId, conversationModel, onSendMessage }: InputAreaProps) => {
+const InputArea = observer(({ conversationModel, onSendMessage }: InputAreaProps) => {
   const canSend = Boolean(
-    activeChatId &&
-      conversationModel &&
-      conversationModel.draftMessage.trim() &&
-      !conversationModel.isLoading &&
-      !conversationModel.loadingReply,
+    conversationModel.draftMessage.trim() && !conversationModel.isLoading && !conversationModel.loadingReply,
   );
 
   const handleSend = async () => {
-    if (!activeChatId || !canSend) return;
+    if (!canSend) {
+      return;
+    }
 
-    await onSendMessage(activeChatId);
+    await onSendMessage();
   };
 
   return (
-    <Group dir="ltr" wrap="nowrap" p="lg" className="chatInputArea">
-      <TextInput
+    <Group dir="ltr" wrap="nowrap" align="center" p="lg" className="chatInputArea">
+      <Textarea
         flex={1}
         radius="md"
+        autosize
+        minRows={1}
+        maxRows={3}
         aria-label="הודעה חדשה"
         placeholder="הקלידו הודעה..."
         classNames={{ input: "chatInput" }}
-        value={conversationModel?.draftMessage ?? ""}
-        onChange={(e) => conversationModel?.setDraftMessage(e.target.value)}
+        value={conversationModel.draftMessage}
+        onChange={(e) => conversationModel.setDraftMessage(e.target.value)}
         onKeyDown={async (e) => {
-          if (e.key === "Enter") await handleSend();
+          if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+            e.preventDefault();
+            await handleSend();
+          }
         }}
-        disabled={!conversationModel || conversationModel.isLoading || conversationModel.loadingReply}
+        disabled={conversationModel.isLoading || conversationModel.loadingReply}
       />
+
       <ActionIcon
         type="button"
         size="lg"

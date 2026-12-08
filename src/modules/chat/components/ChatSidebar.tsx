@@ -1,25 +1,27 @@
-import { Button, Group, Image, Menu, ScrollArea, Stack, Text, Title } from "@mantine/core";
+import { Alert, Button, Group, Image, Menu, Stack, Text, Title } from "@mantine/core";
 import { IconChevronDown, IconLogout, IconPlus } from "@tabler/icons-react";
 import { useEffect } from "react";
 import { observer } from "mobx-react-lite";
-import robotAvatar from "@/assets/Glossy Blue Robot Mascot Face.png";
+import robotAvatar from "@/assets/regularBot.png";
 import { authModel } from "@/modules/auth/models/authModel";
 import ChatLink from "@/modules/chat/components/ChatLink";
 import { historyModel } from "@/modules/chat/models/historyModel";
 import type { ChatType } from "@/modules/chat/types/chatTypes";
+import { CHAT_LIST_MAX_HEIGHT, SIDEBAR_WIDTH } from "@/modules/chat/utils/const";
 
 interface ChatSidebarProps {
   activeChatId: string | null;
   selectChat: (chat: ChatType) => Promise<void>;
+  isMobileOpen: boolean;
 }
 
-const ChatSidebar = observer(({ activeChatId, selectChat }: ChatSidebarProps) => {
+const ChatSidebar = observer(({ activeChatId, selectChat, isMobileOpen }: ChatSidebarProps) => {
   useEffect(() => {
     historyModel.loadChats();
   }, []);
 
   const handleNewChat = async () => {
-    await selectChat(historyModel.addChat());
+    await selectChat(historyModel.createTemporaryChat());
   };
 
   const handleLogout = () => {
@@ -27,7 +29,15 @@ const ChatSidebar = observer(({ activeChatId, selectChat }: ChatSidebarProps) =>
   };
 
   return (
-    <Stack h="100%" miw={250} w={250} p="md" gap="md" bg="var(--color-sidebar)">
+    <Stack
+      className={`chatSidebarPane${isMobileOpen ? " chatMobilePaneActive" : ""}`}
+      h="100%"
+      miw={SIDEBAR_WIDTH}
+      w={SIDEBAR_WIDTH}
+      p="md"
+      gap="md"
+      bg="var(--color-sidebar)"
+    >
       <Group dir="ltr" gap="xs" wrap="nowrap">
         <Image src={robotAvatar} alt="ChatMate robot" w={40} h={40} fit="contain" />
 
@@ -59,37 +69,29 @@ const ChatSidebar = observer(({ activeChatId, selectChat }: ChatSidebarProps) =>
             השיחות שלי
           </Button>
         </Menu.Target>
-        <Menu.Dropdown className="chatMenuDropdown">
-          <ScrollArea.Autosize
-            type="never"
-            mah="calc(100vh - 230px)"
-            offsetScrollbars={false}
-            scrollbars="y"
-            classNames={{ viewport: "chatHistoryViewport" }}
-          >
-            {historyModel.error ? (
-              <Text c="var(--color-danger)" size="sm" p="xs">
-                {historyModel.error}
-              </Text>
-            ) : historyModel.isLoading ? (
-              <Text c="var(--color-muted)" size="sm" p="xs">
-                טוען שיחות...
-              </Text>
-            ) : historyModel.chats.length ? (
-              historyModel.chats.map((chat) => (
-                <ChatLink
-                  key={chat.id}
-                  chat={chat}
-                  isActive={chat.id === activeChatId}
-                  onSelect={() => selectChat(chat)}
-                />
-              ))
-            ) : (
-              <Text c="var(--color-muted)" size="sm" p="xs">
-                אין שיחות להצגה
-              </Text>
-            )}
-          </ScrollArea.Autosize>
+        <Menu.Dropdown p={0} mah={CHAT_LIST_MAX_HEIGHT} className="chatMenuDropdown chatConversationArea">
+          {historyModel.error ? (
+            <Alert color="red" withCloseButton closeButtonLabel="סגירה" onClose={() => historyModel.clearError()}>
+              {historyModel.error}
+            </Alert>
+          ) : historyModel.isLoading ? (
+            <Text c="var(--color-muted)" size="sm" p="xs">
+              טוען שיחות...
+            </Text>
+          ) : historyModel.chats.length ? (
+            historyModel.chats.map((chat) => (
+              <ChatLink
+                key={chat.id}
+                chat={chat}
+                isActive={chat.id === activeChatId}
+                onSelect={() => selectChat(chat)}
+              />
+            ))
+          ) : (
+            <Text c="var(--color-muted)" size="sm" p="xs">
+              אין שיחות להצגה
+            </Text>
+          )}
         </Menu.Dropdown>
       </Menu>
 

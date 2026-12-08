@@ -1,4 +1,5 @@
 .loginPageLayout {
+  background-image: url("../../../assets/loginBackground.png");
   background-position: center;
   background-size: cover;
   background-color: var(--color-page);
@@ -16,7 +17,6 @@
 }
 
 .loginFormPanel {
-  display: flex;
   flex: 1 1 50%;
   min-width: 0;
   align-items: center;
@@ -32,7 +32,6 @@
   border-radius: 20px;
   background: var(--color-surface);
   box-shadow: 0 14px 28px var(--color-shadow);
-  box-sizing: border-box;
 }
 
 .loginForm .loginTextInput {

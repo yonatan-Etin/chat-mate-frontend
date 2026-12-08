@@ -1,14 +1,16 @@
 import axios from "axios";
+import { authModel } from "@/modules/auth/models/authModel";
+import { TOKEN_STORAGE_KEY } from "@/modules/auth/utils/const";
 
-const apiClient = axios.create({
+const api = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL,
   headers: {
     "Content-Type": "application/json",
   },
 });
 
-apiClient.interceptors.request.use((config) => {
-  const token = localStorage.getItem(`token`);
+api.interceptors.request.use((config) => {
+  const token = localStorage.getItem(TOKEN_STORAGE_KEY);
 
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
@@ -17,21 +19,20 @@ apiClient.interceptors.request.use((config) => {
   return config;
 });
 
-apiClient.interceptors.response.use(
+api.interceptors.response.use(
   (response) => response,
   (error: unknown) => {
     if (
       axios.isAxiosError(error) &&
       error.response?.status === 401 &&
       error.config?.url !== "/auth/login" &&
-      localStorage.getItem("token")
+      localStorage.getItem(TOKEN_STORAGE_KEY)
     ) {
-      localStorage.removeItem("token");
-      window.location.replace("/login");
+      authModel.logout();
     }
 
-    return Promise.reject(error);
+    throw error;
   },
 );
 
-export default apiClient;
+export default api;

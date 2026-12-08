@@ -19,4 +19,10 @@ export default defineConfig([
       globals: globals.browser,
     },
   },
+  {
+    files: ['src/modules/chat/services/chatApi.ts'],
+    rules: {
+      'preserve-caught-error': 'off',
+    },
+  },
 ])

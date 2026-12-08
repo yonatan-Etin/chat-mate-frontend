@@ -5,14 +5,15 @@ import { AuthRoutes } from "@/modules/auth/utils/const";
 import ProtectedRoute from "@/App/ProtectedRoute";
 
 const router = createBrowserRouter([
-  {
-    element: <ProtectedRoute />,
-    children: [{ path: AuthRoutes.Chat, element: <ChatPage /> }],
-  },
   { path: AuthRoutes.Login, element: <LoginPage /> },
   {
     path: "*",
     element: <Navigate to={AuthRoutes.Login} replace />,
+  },
+
+  {
+    element: <ProtectedRoute />,
+    children: [{ path: AuthRoutes.Chat, element: <ChatPage /> }],
   },
 ]);
 
