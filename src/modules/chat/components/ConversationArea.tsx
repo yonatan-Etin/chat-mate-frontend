@@ -1,6 +1,6 @@
 import { Alert, Avatar, Group, Loader, Paper, Stack, Title } from "@mantine/core";
 import { IconMessages } from "@tabler/icons-react";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { observer } from "mobx-react-lite";
 import ConversationModel from "@/modules/chat/models/ConversationModel";
 import robotAvatar from "@/assets/smallBot.png";
@@ -14,16 +14,17 @@ interface ConversationAreaProps {
 
 const ConversationArea = observer(({ activeChatId, conversationModel }: ConversationAreaProps) => {
   const messages = conversationModel.messages;
+  const scrollAreaRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const scrollArea = document.getElementById("conversation-scroll-area");
+    const scrollArea = scrollAreaRef.current;
     if (scrollArea) {
       scrollArea.scrollTop = scrollArea.scrollHeight;
     }
   }, [activeChatId, messages.length]);
 
   return (
-    <Stack id="conversation-scroll-area" flex={1} mih={0} gap="md" p="xl" className="chatConversationArea">
+    <Stack ref={scrollAreaRef} flex={1} mih={0} gap="md" p="xl" className="chatConversationArea">
       {conversationModel.isLoading && messages.length === 0 ? (
         <Group flex={1} justify="center">
           <Loader size="sm" />

@@ -7,7 +7,7 @@ export const createChatTitle = (message: string): string => {
 
   const wordBoundary = normalizedMessage.lastIndexOf(" ", MAX_CHAT_TITLE_LENGTH);
   const titleEnd = wordBoundary > 0 ? wordBoundary : MAX_CHAT_TITLE_LENGTH;
-  return `${normalizedMessage.slice(0, titleEnd).trimEnd()}…`;
+  return normalizedMessage.slice(0, titleEnd).trimEnd();
 };
 
 export const formatDate = (date: string): string => {
@@ -57,34 +57,28 @@ export const formatTime = (date: string): string => {
 };
 
 export const formatError = (error: unknown): string => {
-  const errorMessage = error instanceof Error ? error.message : "Unknown error";
-  const status = axios.isAxiosError(error) ? error.response?.status : undefined;
+  if (!axios.isAxiosError(error)) {
+    console.error("Request failed", error);
 
-  console.error("Request failed", { message: errorMessage, status });
-
-  if (axios.isAxiosError(error)) {
-    const response = error.response;
-
-    if (!response) {
-      return "";
-    }
-
-    const responseData = response.data;
-
-    if (typeof responseData?.message === "string") {
-      return responseData.message;
-    }
-
-    if (typeof responseData?.error === "string") {
-      return responseData.error;
-    }
-
-    return `HTTP ${response.status}`;
+    return error instanceof Error ? error.message : "";
   }
 
-  if (error instanceof Error) {
-    return error.message;
+  const { response } = error;
+  console.error("Request failed", { message: error.message, status: response?.status });
+
+  if (!response) {
+    return "";
   }
 
-  return "";
+  const { data, status } = response;
+
+  if (typeof data?.message === "string") {
+    return data.message;
+  }
+
+  if (typeof data?.error === "string") {
+    return data.error;
+  }
+
+  return `HTTP ${status}`;
 };

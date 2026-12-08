@@ -7,7 +7,6 @@ import type ConversationModel from "@/modules/chat/models/ConversationModel";
 
 interface ChatMainAreaProps {
   activeChatId: string;
-  isTemporary: boolean;
   title: string;
   conversationModel: ConversationModel;
   onSendMessage: () => Promise<void>;
@@ -19,7 +18,6 @@ interface ChatMainAreaProps {
 const ChatMainArea = observer(
   ({
     activeChatId,
-    isTemporary,
     title,
     conversationModel,
     onSendMessage,
@@ -27,7 +25,7 @@ const ChatMainArea = observer(
     setIsMobileSidebarOpen,
     isMobileSidebarOpen,
   }: ChatMainAreaProps) => {
-    
+
     return (
       <Stack
         className={`chatMainPane${isMobileSidebarOpen ? "" : " chatMobilePaneActive"}`}
@@ -39,7 +37,7 @@ const ChatMainArea = observer(
         bg="var(--color-surface)"
       >
         <ChatHeader
-          isTemporary={isTemporary}
+          isTemporary={conversationModel.isTemporary}
           title={title}
           onDelete={onDeleteChat}
           setIsMobileSidebarOpen={setIsMobileSidebarOpen}

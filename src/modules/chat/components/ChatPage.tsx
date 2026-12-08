@@ -83,7 +83,6 @@ const ChatPage = observer(() => {
 
       <ChatMainArea
         activeChatId={activeChatId}
-        isTemporary={conversationModel.isTemporary}
         title={activeChatTitle()}
         conversationModel={conversationModel}
         onSendMessage={handleSendMessage}
