@@ -39,12 +39,13 @@ const ChatPage = observer(() => {
     if (shouldPersist) {
       const title = createChatTitle(newConversationModel.draftMessage);
       const persistentId = await newConversationModel.persistChat(title || DEFAULT_TEMPORARY_CHAT_TITLE);
-      if (!persistentId) return;
+      if (!persistentId) {
+        return;
+      }
 
       setActiveChatId(persistentId);
-      await newConversationModel.sendMessage(persistentId);
       await historyModel.loadChats();
-
+      await newConversationModel.sendMessage(persistentId);
     } else {
       await newConversationModel.sendMessage(activeChatId);
     }
@@ -68,7 +69,7 @@ const ChatPage = observer(() => {
 
   const activeChatTitle = () => {
     const activeChat = historyModel.chats.find((chat) => chat.id === activeChatId);
-    
+
     if (activeChat) {
       return activeChat.title;
     }
@@ -78,10 +79,7 @@ const ChatPage = observer(() => {
 
   return (
     <Group className="chatLayout" dir="ltr" gap={0} wrap="nowrap" align="stretch" h="100dvh" mih={0}>
-      <ChatSidebar 
-        activeChatId={activeChatId} 
-        selectChat={selectChat} 
-        isMobileOpen={isMobileSidebarOpen} />
+      <ChatSidebar activeChatId={activeChatId} selectChat={selectChat} isMobileOpen={isMobileSidebarOpen} />
 
       <ChatMainArea
         activeChatId={activeChatId}

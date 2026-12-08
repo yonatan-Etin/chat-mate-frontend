@@ -16,27 +16,28 @@ interface ChatMainAreaProps {
   isMobileSidebarOpen: boolean;
 }
 
-const ChatMainArea = observer(({
-  activeChatId,
-  isTemporary,
-  title,
-  conversationModel,
-  onSendMessage,
-  onDeleteChat,
-  setIsMobileSidebarOpen,
-  isMobileSidebarOpen,
-}: ChatMainAreaProps) => {
-  return (
-    <Stack
-      className={`chatMainPane${isMobileSidebarOpen ? "" : " chatMobilePaneActive"}`}
-      flex={1}
-      h="100%"
-      miw={0}
-      mih={0}
-      gap={0}
-      bg="var(--color-surface)"
-    >
-      <>
+const ChatMainArea = observer(
+  ({
+    activeChatId,
+    isTemporary,
+    title,
+    conversationModel,
+    onSendMessage,
+    onDeleteChat,
+    setIsMobileSidebarOpen,
+    isMobileSidebarOpen,
+  }: ChatMainAreaProps) => {
+    
+    return (
+      <Stack
+        className={`chatMainPane${isMobileSidebarOpen ? "" : " chatMobilePaneActive"}`}
+        flex={1}
+        h="100%"
+        miw={0}
+        mih={0}
+        gap={0}
+        bg="var(--color-surface)"
+      >
         <ChatHeader
           isTemporary={isTemporary}
           title={title}
@@ -46,13 +47,10 @@ const ChatMainArea = observer(({
 
         <ConversationArea activeChatId={activeChatId} conversationModel={conversationModel} />
 
-        <InputArea
-          conversationModel={conversationModel}
-          onSendMessage={onSendMessage}
-        />
-      </>
-    </Stack>
-  );
-});
+        <InputArea conversationModel={conversationModel} onSendMessage={onSendMessage} />
+      </Stack>
+    );
+  },
+);
 
 export default ChatMainArea;
