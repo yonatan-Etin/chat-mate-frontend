@@ -1,7 +1,7 @@
 import api from "@/config/api";
 import { messageRole } from "@/modules/chat/types/chatTypes";
+import type { ChatMessageType, ChatType } from "@/modules/chat/types/chatTypes";
 import { formatError } from "@/modules/chat/utils/chatUtils";
-import type { ChatMessageType, ChatType } from "../types/chatTypes";
 
 const CHAT_PATH = "/chat";
 

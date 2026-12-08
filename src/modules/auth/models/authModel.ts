@@ -9,7 +9,6 @@ interface IAuthModel {
   readonly isLoading: boolean;
   readonly error: string | null;
 
-  initializeAuth(): void;
   login(input: LoginInput): Promise<boolean>;
   logout(): void;
 }
@@ -21,7 +20,6 @@ class AuthModel implements IAuthModel {
 
   private constructor() {
     makeAutoObservable(this);
-    this.initializeAuth();
 
     window.addEventListener("storage", (event) => {
       if (event.key === TOKEN_STORAGE_KEY && event.newValue === null) {
@@ -44,10 +42,6 @@ class AuthModel implements IAuthModel {
 
   get error() {
     return this._error;
-  }
-
-  initializeAuth() {
-    this._token = localStorage.getItem(TOKEN_STORAGE_KEY);
   }
 
   async login(input: LoginInput): Promise<boolean> {

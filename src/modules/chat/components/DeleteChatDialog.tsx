@@ -17,8 +17,8 @@ const DeleteChatDialog = ({ opened, onClose, onConfirm }: DeleteChatDialogProps)
       const deleted = await onConfirm();
 
       if (deleted) {
-        onClose()
-      };
+        onClose();
+      }
     } finally {
       setIsDeleting(false);
     }

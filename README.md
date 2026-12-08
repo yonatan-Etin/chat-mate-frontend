@@ -20,5 +20,6 @@ npm run dev
 
 ## Routes
 
-- `/` — chat page
 - `/login` — login page
+- `/chat` — chat page
+

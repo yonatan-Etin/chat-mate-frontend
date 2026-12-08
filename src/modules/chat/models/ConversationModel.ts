@@ -63,10 +63,6 @@ class ConversationModel implements IConversationModel {
   }
 
   async loadMessages(chatId: string): Promise<void> {
-    if (!chatId) {
-      return;
-    }
-
     try {
       this._isLoading = true;
       this._error = null;
@@ -93,7 +89,7 @@ class ConversationModel implements IConversationModel {
 
   async sendMessage(chatId: string): Promise<boolean> {
     const content = this._draftMessage.trim();
-    if (!content || !chatId || this._loadingReply || this._isLoading) {
+    if (!content || this._loadingReply || this._isLoading) {
       return false;
     }
 

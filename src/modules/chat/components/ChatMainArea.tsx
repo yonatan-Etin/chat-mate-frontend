@@ -7,7 +7,6 @@ import type ConversationModel from "@/modules/chat/models/ConversationModel";
 
 interface ChatMainAreaProps {
   activeChatId: string;
-  isTemporary: boolean;
   title: string;
   conversationModel: ConversationModel;
   onSendMessage: () => Promise<void>;
@@ -16,29 +15,29 @@ interface ChatMainAreaProps {
   isMobileSidebarOpen: boolean;
 }
 
-const ChatMainArea = observer(({
-  activeChatId,
-  isTemporary,
-  title,
-  conversationModel,
-  onSendMessage,
-  onDeleteChat,
-  setIsMobileSidebarOpen,
-  isMobileSidebarOpen,
-}: ChatMainAreaProps) => {
-  return (
-    <Stack
-      className={`chatMainPane${isMobileSidebarOpen ? "" : " chatMobilePaneActive"}`}
-      flex={1}
-      h="100%"
-      miw={0}
-      mih={0}
-      gap={0}
-      bg="var(--color-surface)"
-    >
-      <>
+const ChatMainArea = observer(
+  ({
+    activeChatId,
+    title,
+    conversationModel,
+    onSendMessage,
+    onDeleteChat,
+    setIsMobileSidebarOpen,
+    isMobileSidebarOpen,
+  }: ChatMainAreaProps) => {
+
+    return (
+      <Stack
+        className={`chatMainPane${isMobileSidebarOpen ? "" : " chatMobilePaneActive"}`}
+        flex={1}
+        h="100%"
+        miw={0}
+        mih={0}
+        gap={0}
+        bg="var(--color-surface)"
+      >
         <ChatHeader
-          isTemporary={isTemporary}
+          isTemporary={conversationModel.isTemporary}
           title={title}
           onDelete={onDeleteChat}
           setIsMobileSidebarOpen={setIsMobileSidebarOpen}
@@ -46,13 +45,10 @@ const ChatMainArea = observer(({
 
         <ConversationArea activeChatId={activeChatId} conversationModel={conversationModel} />
 
-        <InputArea
-          conversationModel={conversationModel}
-          onSendMessage={onSendMessage}
-        />
-      </>
-    </Stack>
-  );
-});
+        <InputArea conversationModel={conversationModel} onSendMessage={onSendMessage} />
+      </Stack>
+    );
+  },
+);
 
 export default ChatMainArea;
