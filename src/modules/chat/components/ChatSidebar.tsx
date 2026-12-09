@@ -74,10 +74,12 @@ const ChatSidebar = observer(({ activeChatId, selectChat, isMobileOpen }: ChatSi
             <Alert color="red" withCloseButton closeButtonLabel="סגירה" onClose={() => historyModel.clearError()}>
               {historyModel.error}
             </Alert>
-          ) : historyModel.isLoading ? (
+          )
+           : historyModel.isLoading ? (
             <Text c="var(--color-muted)" size="sm" p="xs">
               טוען שיחות...
             </Text>
+
           ) : historyModel.chats.length ? (
             historyModel.chats.map((chat) => (
               <ChatLink

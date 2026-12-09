@@ -30,6 +30,7 @@ const LoginForm = observer(() => {
         <Stack>
           <Stack gap={4} ta="center">
             <Title c="var(--color-ink)">התחברות</Title>
+
             <Text c="var(--color-muted)" fz="1rem" lh={1.7}>
               הכניסו את פרטי ההתחברות שלכם
             </Text>
