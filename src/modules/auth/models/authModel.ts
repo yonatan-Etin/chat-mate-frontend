@@ -79,6 +79,7 @@ class AuthModel implements IAuthModel {
     localStorage.removeItem(TOKEN_STORAGE_KEY);
     this._token = null;
     this._error = null;
+    
     historyModel.clear();
   }
 }

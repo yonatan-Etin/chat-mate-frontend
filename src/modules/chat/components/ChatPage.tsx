@@ -36,9 +36,11 @@ const ChatPage = observer(() => {
     }
 
     const shouldPersist = newConversationModel.isTemporary;
+
     if (shouldPersist) {
       const title = createChatTitle(newConversationModel.draftMessage);
       const persistentId = await newConversationModel.persistChat(title || DEFAULT_TEMPORARY_CHAT_TITLE);
+
       if (!persistentId) {
         return;
       }
@@ -64,6 +66,7 @@ const ChatPage = observer(() => {
     }
 
     await selectChat(historyModel.createTemporaryChat());
+    
     return true;
   };
 
