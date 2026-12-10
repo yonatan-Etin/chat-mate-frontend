@@ -14,15 +14,10 @@ const LoginPage = observer(() => {
 
   return (
     <main className="loginPage">
-      <Group
-        dir="ltr"
-        gap={0}
-        align="stretch"
-        wrap="nowrap"
-        mih="100vh"
-        c="var(--color-ink)"
-        className="loginPageLayout"
-      >
+      <Group gap={0} align="stretch" wrap="nowrap" mih="100vh" c="var(--color-ink)" className="loginPageLayout">
+        
+        <LoginForm />
+
         <Stack className="loginBrandPanel" align="center" justify="center" gap={0} ta="center">
           <Image
             src={robotAvatar}
@@ -41,8 +36,6 @@ const LoginPage = observer(() => {
             ברוכים הבאים למערכת הצ׳אט שלנו
           </Text>
         </Stack>
-
-        <LoginForm />
       </Group>
     </main>
   );

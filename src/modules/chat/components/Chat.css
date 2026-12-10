@@ -1,8 +1,10 @@
 .chatLayout {
   overflow: hidden;
+  flex-direction: row-reverse;
 }
 
 .chatHeader {
+  flex-direction: row-reverse;
   border-bottom: 1px solid var(--color-border);
   flex-wrap: nowrap;
   min-width: 0;
@@ -12,10 +14,16 @@
   min-height: 44px;
   padding-block: 11px;
   border-color: var(--color-border);
-  direction: rtl;
   text-align: right;
   scrollbar-width: none;
   -ms-overflow-style: none;
+}
+
+.chatInputArea,
+.chatSidebarBrand,
+.chatHeaderTitleGroup,
+.chatMessageBubble {
+  flex-direction: row-reverse;
 }
 
 .chatInput::-webkit-scrollbar {
@@ -74,6 +82,7 @@
   flex: 1 1 auto;
   min-width: 0;
   overflow: hidden;
+  text-align: left;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -84,6 +93,7 @@
 
 .chatMarkdown {
   overflow-wrap: anywhere;
+  unicode-bidi: plaintext;
 }
 
 .chatMarkdown > :first-child {
@@ -112,8 +122,7 @@
 }
 
 .chatMarkdown code {
-  direction: ltr;
-  unicode-bidi: isolate;
+  unicode-bidi: plaintext;
   padding: 0.15em 0.4em;
   border-radius: 6px;
   background: var(--color-border);
@@ -122,8 +131,8 @@
 }
 
 .chatMarkdown pre {
-  direction: ltr;
-  text-align: left;
+  unicode-bidi: plaintext;
+  text-align: start;
   overflow-x: auto;
   padding: 12px 14px;
   border-radius: 10px;
@@ -171,7 +180,6 @@
   }
 
   .chatHeader {
-    padding-left: var(--mantine-spacing-sm);
-    padding-right: var(--mantine-spacing-sm);
+    padding-inline: var(--mantine-spacing-sm);
   }
 }

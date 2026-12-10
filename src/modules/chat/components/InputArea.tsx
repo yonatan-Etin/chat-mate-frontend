@@ -22,7 +22,7 @@ const InputArea = observer(({ conversationModel, onSendMessage }: InputAreaProps
   };
 
   return (
-    <Group dir="ltr" wrap="nowrap" align="center" p="lg" className="chatInputArea">
+    <Group wrap="nowrap" align="center" p="lg" className="chatInputArea">
       <Textarea
         flex={1}
         radius="md"

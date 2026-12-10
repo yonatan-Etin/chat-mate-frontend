@@ -38,7 +38,7 @@ const ChatSidebar = observer(({ activeChatId, selectChat, isMobileOpen }: ChatSi
       gap="md"
       bg="var(--color-sidebar)"
     >
-      <Group dir="ltr" gap="xs" wrap="nowrap">
+      <Group className="chatSidebarBrand" gap="xs" wrap="nowrap">
         <Image src={robotAvatar} alt="ChatMate robot" w={40} h={40} fit="contain" />
 
         <Title order={4} c="var(--color-surface)">
@@ -58,13 +58,12 @@ const ChatSidebar = observer(({ activeChatId, selectChat, isMobileOpen }: ChatSi
       <Menu defaultOpened closeOnClickOutside={false} closeOnItemClick={false} width="target">
         <Menu.Target>
           <Button
-            dir="ltr"
             fullWidth
             variant="subtle"
             color="var(--color-sidebar-muted)"
             className="chatSidebarButton"
             justify="space-between"
-            rightSection={<IconChevronDown size={16} />}
+            leftSection={<IconChevronDown size={16} />}
           >
             השיחות שלי
           </Button>
@@ -98,13 +97,12 @@ const ChatSidebar = observer(({ activeChatId, selectChat, isMobileOpen }: ChatSi
       </Menu>
 
       <Button
-        dir="ltr"
         mt="auto"
         variant="subtle"
         color="var(--color-surface)"
         className="chatSidebarButton"
-        justify="flex-start"
-        leftSection={<IconLogout size={18} />}
+        justify="flex-end"
+        rightSection={<IconLogout size={18} />}
         onClick={handleLogout}
       >
         התנתקות

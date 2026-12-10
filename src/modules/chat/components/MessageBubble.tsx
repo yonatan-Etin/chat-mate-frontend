@@ -14,7 +14,13 @@ const MessageBubble = ({ message }: MessageBubbleProps) => {
   const isUser = message.role === messageRole.user;
 
   return (
-    <Group w="100%" wrap="nowrap" align="flex-start" justify={isUser ? "flex-end" : "flex-start"}>
+    <Group
+      w="100%"
+      wrap="nowrap"
+      align="flex-start"
+      justify={isUser ? "flex-end" : "flex-start"}
+      className="chatMessageBubble"
+    >
       {!isUser && (
         <Avatar
           src={robotAvatar}
@@ -26,12 +32,12 @@ const MessageBubble = ({ message }: MessageBubbleProps) => {
       )}
       <Paper maw="75%" p="md" radius="xl" bg={isUser ? "var(--color-message-user)" : "var(--color-message-assistant)"} className="">
         <Stack gap={4}>
-          <Box dir="auto" ta="start" c="var(--color-ink)" className="chatMarkdown">
+          <Box ta="start" c="var(--color-ink)" className="chatMarkdown">
             <ReactMarkdown>{message.content}</ReactMarkdown>
           </Box>
 
-          <Text dir="ltr" ta={isUser ? "right" : "left"} size="xs" c="var(--color-muted)">
-            {formatTime(message.createdAt)}
+          <Text ta={isUser ? "right" : "left"} size="xs" c="var(--color-muted)">
+            <bdi>{formatTime(message.createdAt)}</bdi>
           </Text>
         </Stack>
       </Paper>

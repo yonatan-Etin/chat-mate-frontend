@@ -38,16 +38,15 @@ const LoginForm = observer(() => {
           </Stack>
 
           <TextInput
-            dir="ltr"
             placeholder="שם משתמש"
-            leftSection={<IconUser size={18} stroke={1.8} aria-hidden="true" />}
+            rightSection={<IconUser size={18} stroke={1.8} aria-hidden="true" />}
             {...form.getInputProps("userName")}
             radius="md"
             classNames={{ input: "loginTextInput", section: "loginFormIcon" }}
           />
 
           <PasswordInput
-            dir="ltr"
+            className="loginPasswordInputControl"
             placeholder="סיסמה"
             leftSection={<IconLock size={18} stroke={1.8} aria-hidden="true" />}
             {...form.getInputProps("password")}

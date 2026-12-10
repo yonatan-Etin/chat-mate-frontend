@@ -81,7 +81,7 @@ const ChatPage = observer(() => {
   };
 
   return (
-    <Group className="chatLayout" dir="ltr" gap={0} wrap="nowrap" align="stretch" h="100dvh" mih={0}>
+    <Group className="chatLayout" gap={0} wrap="nowrap" align="stretch" h="100dvh" mih={0}>
       <ChatSidebar activeChatId={activeChatId} selectChat={selectChat} isMobileOpen={isMobileSidebarOpen} />
 
       <ChatMainArea
