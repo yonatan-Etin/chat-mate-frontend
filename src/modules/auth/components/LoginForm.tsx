@@ -4,7 +4,7 @@ import { observer } from "mobx-react-lite";
 import { useNavigate } from "react-router-dom";
 import { IconLock, IconUser } from "@tabler/icons-react";
 import { authModel } from "@/modules/auth/models/authModel";
-import { AuthRoutes } from "@/modules/auth/utils/const";
+import { AppRoutes } from "@/modules/auth/utils/const";
 
 const LoginForm = observer(() => {
   const navigate = useNavigate();
@@ -19,8 +19,9 @@ const LoginForm = observer(() => {
 
   const handleSubmit = async (values: typeof form.values) => {
     const success = await authModel.login(values);
+
     if (success) {
-      navigate(AuthRoutes.Chat, { replace: true });
+      navigate(AppRoutes.Chat, { replace: true });
     }
   };
 

@@ -14,22 +14,22 @@ interface IAuthModel {
 }
 
 class AuthModel implements IAuthModel {
+  private static instance: AuthModel | null = null;
+
   private _token: string | null = localStorage.getItem(TOKEN_STORAGE_KEY);
   private _isLoading = false;
   private _error: string | null = null;
 
   private constructor() {
     makeAutoObservable(this);
-
-    window.addEventListener("storage", (event) => {
-      if (event.key === TOKEN_STORAGE_KEY && event.newValue === null) {
-        this.logout();
-      }
-    });
   }
 
-  static create() {
-    return new AuthModel();
+  static getInstance(): AuthModel {
+    if (!AuthModel.instance) {
+      AuthModel.instance = new AuthModel();
+    }
+
+    return AuthModel.instance;
   }
 
   get token() {
@@ -44,9 +44,21 @@ class AuthModel implements IAuthModel {
     return this._error;
   }
 
+  private setToken(token: string | null) {
+    this._token = token;
+  }
+
+  private setIsLoading(isLoading: boolean) {
+    this._isLoading = isLoading;
+  }
+
+  private setError(error: string | null) {
+    this._error = error;
+  }
+
   async login(input: LoginInput): Promise<boolean> {
-    this._isLoading = true;
-    this._error = null;
+    this.setIsLoading(true);
+    this.setError(null);
 
     try {
       const token = await loginApi(input);
@@ -58,30 +70,30 @@ class AuthModel implements IAuthModel {
       localStorage.setItem(TOKEN_STORAGE_KEY, token);
 
       runInAction(() => {
-        this._token = token;
+        this.setToken(token);
       });
 
       return true;
     } catch {
       runInAction(() => {
-        this._error = "ההתחברות נכשלה. בדקו את הפרטים ונסו שוב.";
+        this.setError("ההתחברות נכשלה. בדקו את הפרטים ונסו שוב.");
       });
 
       return false;
     } finally {
       runInAction(() => {
-        this._isLoading = false;
+        this.setIsLoading(false);
       });
     }
   }
 
   logout() {
     localStorage.removeItem(TOKEN_STORAGE_KEY);
-    this._token = null;
-    this._error = null;
-    
+    this.setToken(null);
+    this.setError(null);
+
     historyModel.clear();
   }
 }
 
-export const authModel: IAuthModel = AuthModel.create();
+export const authModel: IAuthModel = AuthModel.getInstance();

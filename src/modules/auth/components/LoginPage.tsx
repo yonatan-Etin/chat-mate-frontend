@@ -4,12 +4,12 @@ import { Navigate } from "react-router-dom";
 import robotAvatar from "@/assets/regularBot.png";
 import { authModel } from "@/modules/auth/models/authModel";
 import LoginForm from "@/modules/auth/components/LoginForm";
-import { AuthRoutes } from "@/modules/auth/utils/const";
+import { AppRoutes } from "@/modules/auth/utils/const";
 import "@/modules/auth/components/LoginPage.css";
 
 const LoginPage = observer(() => {
   if (authModel.token) {
-    return <Navigate to={AuthRoutes.Chat} replace />;
+    return <Navigate to={AppRoutes.Chat} replace />;
   }
 
   return (

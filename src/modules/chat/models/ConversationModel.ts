@@ -58,31 +58,47 @@ class ConversationModel implements IConversationModel {
     return this._isTemporary;
   }
 
+  private setMessages(messages: ChatMessageType[]) {
+    this._messages = messages;
+  }
+
+  private setIsLoading(isLoading: boolean) {
+    this._isLoading = isLoading;
+  }
+
+  private setError(error: string | null) {
+    this._error = error;
+  }
+
+  private setLoadingReply(loadingReply: boolean) {
+    this._loadingReply = loadingReply;
+  }
+
   setIsTemporary(isTemporary: boolean) {
     this._isTemporary = isTemporary;
   }
 
   async loadMessages(chatId: string): Promise<void> {
     try {
-      this._isLoading = true;
-      this._error = null;
+      this.setIsLoading(true);
+      this.setError(null);
 
       const chat = await loadChatApi(chatId);
 
       runInAction(() => {
-        this._messages = chat.messages;
+        this.setMessages(chat.messages);
       });
     } catch (error) {
       runInAction(() => {
         if (error instanceof Error && error.message) {
-          this._error = error.message;
+          this.setError(error.message);
         } else {
-          this._error = "טעינת ההודעות נכשלה. נסו שוב.";
+          this.setError("טעינת ההודעות נכשלה. נסו שוב.");
         }
       });
     } finally {
       runInAction(() => {
-        this._isLoading = false;
+        this.setIsLoading(false);
       });
     }
   }
@@ -101,34 +117,34 @@ class ConversationModel implements IConversationModel {
     };
 
     runInAction(() => {
-      this._messages.push(userMessage);
-      this._loadingReply = true;
-      this._error = null;
+      this.setMessages([...this._messages, userMessage]);
+      this.setLoadingReply(true);
+      this.setError(null);
     });
 
     try {
       const assistantMessage = await sendMessageApi(chatId, content);
       runInAction(() => {
-        this._messages.push(assistantMessage);
-        this._draftMessage = "";
+        this.setMessages([...this._messages, assistantMessage]);
+        this.setDraftMessage("");
       });
 
       return true;
     } catch (error) {
       runInAction(() => {
-        this._messages = this._messages.filter((message) => message.id !== userMessage.id);
-        this._draftMessage = content;
+        this.setMessages(this._messages.filter((message) => message.id !== userMessage.id));
+        this.setDraftMessage(content);
         if (error instanceof Error && error.message) {
-          this._error = error.message;
+          this.setError(error.message);
         } else {
-          this._error = "שליחת ההודעה נכשלה. נסו שוב.";
+          this.setError("שליחת ההודעה נכשלה. נסו שוב.");
         }
       });
 
       return false;
     } finally {
       runInAction(() => {
-        this._loadingReply = false;
+        this.setLoadingReply(false);
       });
     }
   }
@@ -138,7 +154,7 @@ class ConversationModel implements IConversationModel {
   }
 
   clearError() {
-    this._error = null;
+    this.setError(null);
   }
 
   async persistChat(title: string): Promise<string | null> {
@@ -150,29 +166,29 @@ class ConversationModel implements IConversationModel {
       return null;
     }
 
-    this._isLoading = true;
-    this._error = null;
+    this.setIsLoading(true);
+    this.setError(null);
 
     try {
       const chat = await createChatApi(title);
       runInAction(() => {
-        this._isTemporary = false;
+        this.setIsTemporary(false);
       });
 
       return chat.id;
     } catch (error) {
       runInAction(() => {
         if (error instanceof Error && error.message) {
-          this._error = error.message;
+          this.setError(error.message);
         } else {
-          this._error = "שמירת השיחה נכשלה. נסו שוב.";
+          this.setError("שמירת השיחה נכשלה. נסו שוב.");
         }
       });
 
       return null;
     } finally {
       runInAction(() => {
-        this._isLoading = false;
+        this.setIsLoading(false);
       });
     }
   }

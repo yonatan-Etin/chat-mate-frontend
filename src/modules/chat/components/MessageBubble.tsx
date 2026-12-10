@@ -24,7 +24,7 @@ const MessageBubble = ({ message }: MessageBubbleProps) => {
           bg="var(--color-primary-soft)"
         />
       )}
-      <Paper maw="75%" p="md" radius="xl" bg={isUser ? "var(--color-message-user)" : "var(--color-message-assistant)"}>
+      <Paper maw="75%" p="md" radius="xl" bg={isUser ? "var(--color-message-user)" : "var(--color-message-assistant)"} className="">
         <Stack gap={4}>
           <Box dir="auto" ta="start" c="var(--color-ink)" className="chatMarkdown">
             <ReactMarkdown>{message.content}</ReactMarkdown>

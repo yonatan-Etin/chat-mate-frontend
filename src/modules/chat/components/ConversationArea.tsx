@@ -13,11 +13,12 @@ interface ConversationAreaProps {
 }
 
 const ConversationArea = observer(({ activeChatId, conversationModel }: ConversationAreaProps) => {
-  const messages = conversationModel.messages;
+  const {messages} = conversationModel;
   const scrollAreaRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const scrollArea = scrollAreaRef.current;
+   
     if (scrollArea) {
       scrollArea.scrollTop = scrollArea.scrollHeight;
     }

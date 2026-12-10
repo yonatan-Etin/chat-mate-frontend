@@ -40,6 +40,18 @@ class HistoryModel implements IHistoryModel {
     return this._error;
   }
 
+  private setChats(chats: ChatType[]) {
+    this._chats = chats;
+  }
+
+  private setIsLoading(isLoading: boolean) {
+    this._isLoading = isLoading;
+  }
+
+  private setError(error: string | null) {
+    this._error = error;
+  }
+
   createTemporaryChat(): ChatType {
     const temporaryChat: ChatType = {
       id: crypto.randomUUID(),
@@ -53,21 +65,21 @@ class HistoryModel implements IHistoryModel {
 
   async deleteChat(chatId: string): Promise<boolean> {
     try {
-      this._error = null;
+      this.setError(null);
 
       await deleteChatApi(chatId);
 
       runInAction(() => {
-        this._chats = this._chats.filter((chat) => chat.id !== chatId);
+        this.setChats(this._chats.filter((chat) => chat.id !== chatId));
       });
 
       return true;
     } catch (error) {
       runInAction(() => {
         if (error instanceof Error && error.message) {
-          this._error = error.message;
+          this.setError(error.message);
         } else {
-          this._error = "מחיקת השיחה נכשלה. נסו שוב.";
+          this.setError("מחיקת השיחה נכשלה. נסו שוב.");
         }
       });
 
@@ -77,37 +89,37 @@ class HistoryModel implements IHistoryModel {
 
   async loadChats(): Promise<void> {
     try {
-      this._isLoading = true;
-      this._error = null;
+      this.setIsLoading(true);
+      this.setError(null);
 
       const chats = await loadChatsApi();
 
       runInAction(() => {
-        this._chats = chats;
+        this.setChats(chats);
       });
     } catch (error) {
       runInAction(() => {
         if (error instanceof Error && error.message) {
-          this._error = error.message;
+          this.setError(error.message);
         } else {
-          this._error = "טעינת השיחות נכשלה. נסו שוב.";
+          this.setError("טעינת השיחות נכשלה. נסו שוב.");
         }
       });
     } finally {
       runInAction(() => {
-        this._isLoading = false;
+        this.setIsLoading(false);
       });
     }
   }
 
   clearError() {
-    this._error = null;
+    this.setError(null);
   }
 
   clear() {
-    this._chats = [];
-    this._isLoading = false;
-    this._error = null;
+    this.setChats([]);
+    this.setIsLoading(false);
+    this.setError(null);
   }
 }
 

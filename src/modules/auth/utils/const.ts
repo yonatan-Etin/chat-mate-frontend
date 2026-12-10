@@ -1,4 +1,4 @@
-export const AuthRoutes = {
+export const AppRoutes = {
   Login: "/login",
   Chat: "/chat",
 };
