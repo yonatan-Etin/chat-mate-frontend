@@ -4,25 +4,20 @@ import { Navigate } from "react-router-dom";
 import robotAvatar from "@/assets/regularBot.png";
 import { authModel } from "@/modules/auth/models/authModel";
 import LoginForm from "@/modules/auth/components/LoginForm";
-import { AuthRoutes } from "@/modules/auth/utils/const";
+import { AppRoutes } from "@/modules/auth/utils/const";
 import "@/modules/auth/components/LoginPage.css";
 
 const LoginPage = observer(() => {
   if (authModel.token) {
-    return <Navigate to={AuthRoutes.Chat} replace />;
+    return <Navigate to={AppRoutes.Chat} replace />;
   }
 
   return (
     <main className="loginPage">
-      <Group
-        dir="ltr"
-        gap={0}
-        align="stretch"
-        wrap="nowrap"
-        mih="100vh"
-        c="var(--color-ink)"
-        className="loginPageLayout"
-      >
+      <Group gap={0} align="stretch" wrap="nowrap" mih="100vh" c="var(--color-ink)" className="loginPageLayout">
+        
+        <LoginForm />
+
         <Stack className="loginBrandPanel" align="center" justify="center" gap={0} ta="center">
           <Image
             src={robotAvatar}
@@ -41,8 +36,6 @@ const LoginPage = observer(() => {
             ברוכים הבאים למערכת הצ׳אט שלנו
           </Text>
         </Stack>
-
-        <LoginForm />
       </Group>
     </main>
   );

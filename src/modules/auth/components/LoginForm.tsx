@@ -4,7 +4,7 @@ import { observer } from "mobx-react-lite";
 import { useNavigate } from "react-router-dom";
 import { IconLock, IconUser } from "@tabler/icons-react";
 import { authModel } from "@/modules/auth/models/authModel";
-import { AuthRoutes } from "@/modules/auth/utils/const";
+import { AppRoutes } from "@/modules/auth/utils/const";
 
 const LoginForm = observer(() => {
   const navigate = useNavigate();
@@ -19,8 +19,9 @@ const LoginForm = observer(() => {
 
   const handleSubmit = async (values: typeof form.values) => {
     const success = await authModel.login(values);
+
     if (success) {
-      navigate(AuthRoutes.Chat, { replace: true });
+      navigate(AppRoutes.Chat, { replace: true });
     }
   };
 
@@ -37,16 +38,15 @@ const LoginForm = observer(() => {
           </Stack>
 
           <TextInput
-            dir="ltr"
             placeholder="שם משתמש"
-            leftSection={<IconUser size={18} stroke={1.8} aria-hidden="true" />}
+            rightSection={<IconUser size={18} stroke={1.8} aria-hidden="true" />}
             {...form.getInputProps("userName")}
             radius="md"
             classNames={{ input: "loginTextInput", section: "loginFormIcon" }}
           />
 
           <PasswordInput
-            dir="ltr"
+            className="loginPasswordInputControl"
             placeholder="סיסמה"
             leftSection={<IconLock size={18} stroke={1.8} aria-hidden="true" />}
             {...form.getInputProps("password")}

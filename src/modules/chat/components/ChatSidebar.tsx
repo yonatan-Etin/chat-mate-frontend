@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { observer } from "mobx-react-lite";
 import robotAvatar from "@/assets/regularBot.png";
 import { authModel } from "@/modules/auth/models/authModel";
-import ChatLink from "@/modules/chat/components/ChatLink";
+import ChatListItem from "@/modules/chat/components/ChatListItem";
 import { historyModel } from "@/modules/chat/models/historyModel";
 import type { ChatType } from "@/modules/chat/types/chatTypes";
 import { CHAT_LIST_MAX_HEIGHT, SIDEBAR_WIDTH } from "@/modules/chat/utils/const";
@@ -24,8 +24,33 @@ const ChatSidebar = observer(({ activeChatId, selectChat, isMobileOpen }: ChatSi
     await selectChat(historyModel.createTemporaryChat());
   };
 
-  const handleLogout = () => {
-    authModel.logout();
+  const Dropdown = () => {
+    return (
+      <Menu.Dropdown p={0} mah={CHAT_LIST_MAX_HEIGHT} className="chatMenuDropdown chatConversationArea">
+        {historyModel.error ? (
+          <Alert color="red" withCloseButton closeButtonLabel="סגירה" onClose={() => historyModel.clearError()}>
+            {historyModel.error}
+          </Alert>
+        ) : historyModel.isLoading ? (
+          <Text c="var(--color-muted)" size="sm" p="xs">
+            טוען שיחות...
+          </Text>
+        ) : historyModel.chats.length ? (
+          historyModel.chats.map((chat) => (
+            <ChatListItem
+              key={chat.id}
+              chat={chat}
+              isActive={chat.id === activeChatId}
+              onSelect={() => selectChat(chat)}
+            />
+          ))
+        ) : (
+          <Text c="var(--color-muted)" size="sm" p="xs">
+            אין שיחות להצגה
+          </Text>
+        )}
+      </Menu.Dropdown>
+    );
   };
 
   return (
@@ -38,7 +63,7 @@ const ChatSidebar = observer(({ activeChatId, selectChat, isMobileOpen }: ChatSi
       gap="md"
       bg="var(--color-sidebar)"
     >
-      <Group dir="ltr" gap="xs" wrap="nowrap">
+      <Group className="chatSidebarBrand" gap="xs" wrap="nowrap">
         <Image src={robotAvatar} alt="ChatMate robot" w={40} h={40} fit="contain" />
 
         <Title order={4} c="var(--color-surface)">
@@ -58,54 +83,27 @@ const ChatSidebar = observer(({ activeChatId, selectChat, isMobileOpen }: ChatSi
       <Menu defaultOpened closeOnClickOutside={false} closeOnItemClick={false} width="target">
         <Menu.Target>
           <Button
-            dir="ltr"
             fullWidth
             variant="subtle"
             color="var(--color-sidebar-muted)"
             className="chatSidebarButton"
             justify="space-between"
-            rightSection={<IconChevronDown size={16} />}
+            leftSection={<IconChevronDown size={16} />}
           >
             השיחות שלי
           </Button>
         </Menu.Target>
-        <Menu.Dropdown p={0} mah={CHAT_LIST_MAX_HEIGHT} className="chatMenuDropdown chatConversationArea">
-          {historyModel.error ? (
-            <Alert color="red" withCloseButton closeButtonLabel="סגירה" onClose={() => historyModel.clearError()}>
-              {historyModel.error}
-            </Alert>
-          )
-           : historyModel.isLoading ? (
-            <Text c="var(--color-muted)" size="sm" p="xs">
-              טוען שיחות...
-            </Text>
-
-          ) : historyModel.chats.length ? (
-            historyModel.chats.map((chat) => (
-              <ChatLink
-                key={chat.id}
-                chat={chat}
-                isActive={chat.id === activeChatId}
-                onSelect={() => selectChat(chat)}
-              />
-            ))
-          ) : (
-            <Text c="var(--color-muted)" size="sm" p="xs">
-              אין שיחות להצגה
-            </Text>
-          )}
-        </Menu.Dropdown>
+        <Dropdown/>
       </Menu>
 
       <Button
-        dir="ltr"
         mt="auto"
         variant="subtle"
         color="var(--color-surface)"
         className="chatSidebarButton"
-        justify="flex-start"
-        leftSection={<IconLogout size={18} />}
-        onClick={handleLogout}
+        justify="flex-end"
+        rightSection={<IconLogout size={18} />}
+        onClick={() => authModel.logout()}
       >
         התנתקות
       </Button>

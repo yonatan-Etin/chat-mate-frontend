@@ -1,4 +1,4 @@
-import { Avatar, Button, Group, Modal, Stack, Text } from "@mantine/core";
+import { Avatar, Button, Group, Modal, Stack, Text, Title } from "@mantine/core";
 import { IconTrash } from "@tabler/icons-react";
 import { useState } from "react";
 
@@ -25,20 +25,19 @@ const DeleteChatDialog = ({ opened, onClose, onConfirm }: DeleteChatDialogProps)
   };
 
   return (
-    <Modal
-      opened={opened}
-      onClose={onClose}
-      title="למחוק את השיחה?"
-      centered
-    >
+    <Modal opened={opened} onClose={onClose} centered>
       <Stack align="center" gap="md">
         <Avatar size={72} radius="xl" color="red" variant="light">
           <IconTrash size={36} stroke={1.8} />
         </Avatar>
-        
+
+        <Title order={4} c="var(--color-ink)" ta="center">
+          למחוק את השיחה?
+        </Title>
+
         <Text ta="center">השיחה וכל ההודעות שבה יימחקו.</Text>
       </Stack>
-      <Group justify="flex-end" mt="lg">
+      <Group grow mt="lg" w="100%">
         <Button variant="default" disabled={isDeleting} onClick={onClose}>
           ביטול
         </Button>

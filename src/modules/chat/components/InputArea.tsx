@@ -1,5 +1,6 @@
 import { ActionIcon, Group, Textarea } from "@mantine/core";
 import { IconSend } from "@tabler/icons-react";
+import type { KeyboardEvent } from "react";
 import { observer } from "mobx-react-lite";
 import ConversationModel from "@/modules/chat/models/ConversationModel";
 
@@ -21,8 +22,15 @@ const InputArea = observer(({ conversationModel, onSendMessage }: InputAreaProps
     await onSendMessage();
   };
 
+  const handleKeyDown = async (e: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+      e.preventDefault();
+      await handleSend();
+    }
+  };
+
   return (
-    <Group dir="ltr" wrap="nowrap" align="center" p="lg" className="chatInputArea">
+    <Group wrap="nowrap" align="center" p="lg" className="chatInputArea">
       <Textarea
         flex={1}
         radius="md"
@@ -34,12 +42,7 @@ const InputArea = observer(({ conversationModel, onSendMessage }: InputAreaProps
         classNames={{ input: "chatInput" }}
         value={conversationModel.draftMessage}
         onChange={(e) => conversationModel.setDraftMessage(e.target.value)}
-        onKeyDown={async (e) => {
-          if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
-            e.preventDefault();
-            await handleSend();
-          }
-        }}
+        onKeyDown={handleKeyDown}
         disabled={conversationModel.isLoading || conversationModel.loadingReply}
       />
 

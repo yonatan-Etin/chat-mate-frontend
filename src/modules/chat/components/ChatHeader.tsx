@@ -15,8 +15,8 @@ const ChatHeader = ({ isTemporary, title, onDelete, setIsMobileSidebarOpen }: Ch
 
   return (
     <>
-      <Group dir="ltr" justify="space-between" px="lg" h={66} className="chatHeader">
-        <Group dir="ltr" gap="xs" wrap="nowrap" className="chatHeaderTitleGroup">
+      <Group justify="space-between" px="lg" h={66} className="chatHeader">
+        <Group gap="xs" wrap="nowrap" className="chatHeaderTitleGroup">
           <ActionIcon
             className="chatMobileMenuButton"
             variant="subtle"

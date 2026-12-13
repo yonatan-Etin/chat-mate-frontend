@@ -3,15 +3,18 @@ import { MAX_CHAT_TITLE_LENGTH, MILLISECONDS_PER_DAY } from "@/modules/chat/util
 
 export const createChatTitle = (message: string): string => {
   const normalizedMessage = message.trim().replace(/\s+/g, " ");
+  
   if (normalizedMessage.length <= MAX_CHAT_TITLE_LENGTH) return normalizedMessage;
 
   const wordBoundary = normalizedMessage.lastIndexOf(" ", MAX_CHAT_TITLE_LENGTH);
   const titleEnd = wordBoundary > 0 ? wordBoundary : MAX_CHAT_TITLE_LENGTH;
+ 
   return normalizedMessage.slice(0, titleEnd).trimEnd();
 };
 
 export const formatDate = (date: string): string => {
   const createdAt = new Date(date);
+  
   if (Number.isNaN(createdAt.getTime())) {
     return "—";
   }

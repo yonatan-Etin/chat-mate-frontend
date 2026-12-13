@@ -37,23 +37,35 @@
 .loginForm .loginTextInput {
   height: 44px;
   border-color: var(--color-border);
-  direction: rtl;
   text-align: right;
 }
 
 .loginForm .loginPasswordInput {
   height: 44px;
   border-color: var(--color-border);
-  direction: ltr;
 }
 
 .loginForm .loginPasswordInnerInput {
-  direction: rtl;
   text-align: right;
 }
 
 .loginFormIcon {
   color: var(--color-muted);
+}
+
+.loginPasswordInputControl [data-position="left"] {
+  --section-start: auto;
+  --section-end: var(--right-section-end);
+}
+
+.loginPasswordInputControl [data-position="right"] {
+  --section-start: var(--left-section-start);
+  --section-end: auto;
+}
+
+.loginPasswordInputControl[data-with-left-section][data-with-right-section] {
+  --input-padding-inline-start: var(--input-right-section-size);
+  --input-padding-inline-end: var(--input-left-section-size);
 }
 
 .loginFormSubmit:hover {
