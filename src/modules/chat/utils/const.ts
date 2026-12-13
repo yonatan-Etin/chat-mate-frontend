@@ -1,4 +1,4 @@
-export const DEFAULT_TEMPORARY_CHAT_TITLE = "שיחה כללית";
+export const DEFAULT_CHAT_TITLE = "שיחה כללית";
 
 export const MAX_CHAT_TITLE_LENGTH = 50;
 export const SIDEBAR_WIDTH = 250;

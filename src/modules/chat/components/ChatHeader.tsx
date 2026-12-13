@@ -4,13 +4,13 @@ import { IconMenu2, IconTrash } from "@tabler/icons-react";
 import DeleteChatDialog from "@/modules/chat/components/DeleteChatDialog";
 
 interface ChatHeaderProps {
-  isTemporary: boolean;
+  canDelete: boolean;
   title: string;
   onDelete: () => Promise<boolean>;
   setIsMobileSidebarOpen: (isOpen: boolean) => void;
 }
 
-const ChatHeader = ({ isTemporary, title, onDelete, setIsMobileSidebarOpen }: ChatHeaderProps) => {
+const ChatHeader = ({ canDelete, title, onDelete, setIsMobileSidebarOpen }: ChatHeaderProps) => {
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
 
   return (
@@ -37,7 +37,7 @@ const ChatHeader = ({ isTemporary, title, onDelete, setIsMobileSidebarOpen }: Ch
           variant="subtle"
           color="var(--color-muted)"
           aria-label="מחק שיחה"
-          disabled={isTemporary}
+          disabled={!canDelete}
           onClick={() => setIsDeleteDialogOpen(true)}
         >
           <IconTrash size={20} />

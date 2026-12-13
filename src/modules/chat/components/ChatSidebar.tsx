@@ -3,26 +3,23 @@ import { IconChevronDown, IconLogout, IconPlus } from "@tabler/icons-react";
 import { useEffect } from "react";
 import { observer } from "mobx-react-lite";
 import robotAvatar from "@/assets/regularBot.png";
-import { authModel } from "@/modules/auth/models/authModel";
 import ChatListItem from "@/modules/chat/components/ChatListItem";
-import { historyModel } from "@/modules/chat/models/historyModel";
 import type { ChatType } from "@/modules/chat/types/chatTypes";
 import { CHAT_LIST_MAX_HEIGHT, SIDEBAR_WIDTH } from "@/modules/chat/utils/const";
+import type { IHistoryModel } from "../models/historyModel";
 
 interface ChatSidebarProps {
-  activeChatId: string | null;
+  historyModel: IHistoryModel;
   selectChat: (chat: ChatType) => Promise<void>;
+  startNewChat: () => void;
+  onLogout: () => void;
   isMobileOpen: boolean;
 }
 
-const ChatSidebar = observer(({ activeChatId, selectChat, isMobileOpen }: ChatSidebarProps) => {
+const ChatSidebar = observer(({ historyModel, selectChat, startNewChat, onLogout, isMobileOpen }: ChatSidebarProps) => {
   useEffect(() => {
     historyModel.loadChats();
-  }, []);
-
-  const handleNewChat = async () => {
-    await selectChat(historyModel.createTemporaryChat());
-  };
+  }, [historyModel]);
 
   const Dropdown = () => {
     return (
@@ -40,7 +37,7 @@ const ChatSidebar = observer(({ activeChatId, selectChat, isMobileOpen }: ChatSi
             <ChatListItem
               key={chat.id}
               chat={chat}
-              isActive={chat.id === activeChatId}
+              isActive={chat.id === historyModel.chatId}
               onSelect={() => selectChat(chat)}
             />
           ))
@@ -75,7 +72,7 @@ const ChatSidebar = observer(({ activeChatId, selectChat, isMobileOpen }: ChatSi
         leftSection={<IconPlus size={18} />}
         bg="var(--color-primary)"
         className="chatPrimaryButton"
-        onClick={handleNewChat}
+        onClick={startNewChat}
       >
         שיחה חדשה
       </Button>
@@ -103,7 +100,7 @@ const ChatSidebar = observer(({ activeChatId, selectChat, isMobileOpen }: ChatSi
         className="chatSidebarButton"
         justify="flex-end"
         rightSection={<IconLogout size={18} />}
-        onClick={() => authModel.logout()}
+        onClick={onLogout}
       >
         התנתקות
       </Button>

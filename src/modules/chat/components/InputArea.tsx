@@ -2,10 +2,9 @@ import { ActionIcon, Group, Textarea } from "@mantine/core";
 import { IconSend } from "@tabler/icons-react";
 import type { KeyboardEvent } from "react";
 import { observer } from "mobx-react-lite";
-import ConversationModel from "@/modules/chat/models/ConversationModel";
-
+import type { IConversationModel } from "../models/ConversationModel";
 interface InputAreaProps {
-  conversationModel: ConversationModel;
+  conversationModel: IConversationModel;
   onSendMessage: () => Promise<void>;
 }
 
