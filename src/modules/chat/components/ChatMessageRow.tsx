@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Avatar, Group, Paper } from "@mantine/core";
+import { Avatar, Group } from "@mantine/core";
 import { IconUserFilled } from "@tabler/icons-react";
 import robotAvatar from "@/assets/smallBot.png";
 import { MESSAGE_AVATAR_SIZE } from "@/modules/chat/utils/const";
@@ -21,9 +21,7 @@ const ChatMessageRow = ({ isUser, children }: ChatMessageRowProps) => (
       <Avatar src={robotAvatar} alt="ChatMate" size={MESSAGE_AVATAR_SIZE} radius="xl" bg="var(--color-primary-soft)" />
     )}
 
-    <Paper maw="75%" p="md" radius="xl" bg={isUser ? "var(--color-message-user)" : "var(--color-message-assistant)"}>
-      {children}
-    </Paper>
+    {children}
 
     {isUser && (
       <Avatar size={MESSAGE_AVATAR_SIZE} radius="xl" bg="var(--color-primary-soft)" c="var(--color-primary)">

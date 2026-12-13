@@ -1,20 +1,18 @@
-import { Box, Stack, Text } from "@mantine/core";
+import { Box, Paper, Stack, Text } from "@mantine/core";
 import ReactMarkdown from "react-markdown";
-import { messageRole, type ChatMessageType } from "@/modules/chat/types/chatTypes";
+import type { ChatMessageType } from "@/modules/chat/types/chatTypes";
 import { formatTime } from "@/modules/chat/utils/chatUtils";
-import ChatMessageRow from "@/modules/chat/components/ChatMessageRow";
 
 interface MessageBubbleProps {
+  isUser: boolean;
   message: ChatMessageType;
 }
 
-const MessageBubble = ({ message }: MessageBubbleProps) => {
-  const isUser = message.role === messageRole.user;
-
+const MessageBubble = ({ isUser, message }: MessageBubbleProps) => {
   return (
-    <ChatMessageRow isUser={isUser}>
+    <Paper maw="75%" p="md" radius="xl" bg={isUser ? "var(--color-message-user)" : "var(--color-message-assistant)"}>
       <Stack gap={4}>
-        <Box ta="start" c="var(--color-ink)" className="chatMarkdown">
+        <Box dir="auto" ta="start" c="var(--color-ink)" className="chatMarkdown">
           <ReactMarkdown>{message.content}</ReactMarkdown>
         </Box>
 
@@ -22,7 +20,7 @@ const MessageBubble = ({ message }: MessageBubbleProps) => {
           <bdi>{formatTime(message.createdAt)}</bdi>
         </Text>
       </Stack>
-    </ChatMessageRow>
+    </Paper>
   );
 };
 
