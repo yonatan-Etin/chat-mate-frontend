@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { observer } from "mobx-react-lite";
 import robotAvatar from "@/assets/regularBot.png";
 import { authModel } from "@/modules/auth/models/authModel";
-import ChatLink from "@/modules/chat/components/ChatLink";
+import ChatListItem from "@/modules/chat/components/ChatListItem";
 import { historyModel } from "@/modules/chat/models/historyModel";
 import type { ChatType } from "@/modules/chat/types/chatTypes";
 import { CHAT_LIST_MAX_HEIGHT, SIDEBAR_WIDTH } from "@/modules/chat/utils/const";
@@ -24,8 +24,33 @@ const ChatSidebar = observer(({ activeChatId, selectChat, isMobileOpen }: ChatSi
     await selectChat(historyModel.createTemporaryChat());
   };
 
-  const handleLogout = () => {
-    authModel.logout();
+  const Dropdown = () => {
+    return (
+      <Menu.Dropdown p={0} mah={CHAT_LIST_MAX_HEIGHT} className="chatMenuDropdown chatConversationArea">
+        {historyModel.error ? (
+          <Alert color="red" withCloseButton closeButtonLabel="סגירה" onClose={() => historyModel.clearError()}>
+            {historyModel.error}
+          </Alert>
+        ) : historyModel.isLoading ? (
+          <Text c="var(--color-muted)" size="sm" p="xs">
+            טוען שיחות...
+          </Text>
+        ) : historyModel.chats.length ? (
+          historyModel.chats.map((chat) => (
+            <ChatListItem
+              key={chat.id}
+              chat={chat}
+              isActive={chat.id === activeChatId}
+              onSelect={() => selectChat(chat)}
+            />
+          ))
+        ) : (
+          <Text c="var(--color-muted)" size="sm" p="xs">
+            אין שיחות להצגה
+          </Text>
+        )}
+      </Menu.Dropdown>
+    );
   };
 
   return (
@@ -68,32 +93,7 @@ const ChatSidebar = observer(({ activeChatId, selectChat, isMobileOpen }: ChatSi
             השיחות שלי
           </Button>
         </Menu.Target>
-        <Menu.Dropdown p={0} mah={CHAT_LIST_MAX_HEIGHT} className="chatMenuDropdown chatConversationArea">
-          {historyModel.error ? (
-            <Alert color="red" withCloseButton closeButtonLabel="סגירה" onClose={() => historyModel.clearError()}>
-              {historyModel.error}
-            </Alert>
-          )
-           : historyModel.isLoading ? (
-            <Text c="var(--color-muted)" size="sm" p="xs">
-              טוען שיחות...
-            </Text>
-
-          ) : historyModel.chats.length ? (
-            historyModel.chats.map((chat) => (
-              <ChatLink
-                key={chat.id}
-                chat={chat}
-                isActive={chat.id === activeChatId}
-                onSelect={() => selectChat(chat)}
-              />
-            ))
-          ) : (
-            <Text c="var(--color-muted)" size="sm" p="xs">
-              אין שיחות להצגה
-            </Text>
-          )}
-        </Menu.Dropdown>
+        <Dropdown/>
       </Menu>
 
       <Button
@@ -103,7 +103,7 @@ const ChatSidebar = observer(({ activeChatId, selectChat, isMobileOpen }: ChatSi
         className="chatSidebarButton"
         justify="flex-end"
         rightSection={<IconLogout size={18} />}
-        onClick={handleLogout}
+        onClick={() => authModel.logout()}
       >
         התנתקות
       </Button>

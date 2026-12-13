@@ -58,8 +58,7 @@ const ChatPage = observer(() => {
       return false;
     }
 
-    const chatId = activeChatId;
-    const deleted = await historyModel.deleteChat(chatId);
+    const deleted = await historyModel.deleteChat(activeChatId);
 
     if (!deleted) {
       return false;

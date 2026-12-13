@@ -3,13 +3,13 @@ import { IconMessageCircle } from "@tabler/icons-react";
 import { formatDate } from "@/modules/chat/utils/chatUtils";
 import type { ChatType } from "../types/chatTypes";
 
-interface ChatLinkProps {
+interface ChatListItemProps {
   chat: ChatType;
   isActive: boolean;
   onSelect: () => void;
 }
 
-const ChatLink = ({ chat, isActive, onSelect }: ChatLinkProps) => {
+const ChatListItem = ({ chat, isActive, onSelect }: ChatListItemProps) => {
   return (
     <Menu.Item
       mb={6}
@@ -35,4 +35,4 @@ const ChatLink = ({ chat, isActive, onSelect }: ChatLinkProps) => {
   );
 };
 
-export default ChatLink;
+export default ChatListItem;
