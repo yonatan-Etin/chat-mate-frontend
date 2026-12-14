@@ -14,19 +14,19 @@ const ChatMessageRow = ({ isUser, children }: ChatMessageRowProps) => (
     w="100%"
     wrap="nowrap"
     align="flex-start"
-    justify={isUser ? "flex-end" : "flex-start"}
+    justify={isUser ? "flex-start" : "flex-end"}
     className="chatMessageBubble"
   >
-    {!isUser && (
-      <Avatar src={robotAvatar} alt="ChatMate" size={MESSAGE_AVATAR_SIZE} radius="xl" bg="var(--color-primary-soft)" />
-    )}
-
-    {children}
-
     {isUser && (
       <Avatar size={MESSAGE_AVATAR_SIZE} radius="xl" bg="var(--color-primary-soft)" c="var(--color-primary)">
         <IconUserFilled size={22} />
       </Avatar>
+    )}
+
+    {children}
+
+    {!isUser && (
+      <Avatar src={robotAvatar} alt="ChatMate" size={MESSAGE_AVATAR_SIZE} radius="xl" bg="var(--color-primary-soft)" />
     )}
   </Group>
 );

@@ -1,7 +1,6 @@
 import { useMemo, useState } from "react";
 import { Group } from "@mantine/core";
 import { observer } from "mobx-react-lite";
-import { authModel } from "@/modules/auth/models/authModel";
 import ChatSidebar from "@/modules/chat/components/ChatSidebar";
 import ChatMainArea from "@/modules/chat/components/ChatMainArea";
 import {ConversationModel} from "@/modules/chat/models/ConversationModel";
@@ -16,6 +15,8 @@ const ChatPage = observer(() => {
   const [conversationModel, setConversationModel] = useState(() => ConversationModel.create(null));
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
   const historyModel = useMemo(() => HistoryModel.create(), []);
+
+  const canDelete = activeChatId !== null && !conversationModel.isLoading && !conversationModel.loadingReply;
 
   const selectChat = async (chat: ChatType) => {
     if (conversationModel.isLoading) {
@@ -73,7 +74,7 @@ const ChatPage = observer(() => {
   };
 
   const handleDeleteChat = async (): Promise<boolean> => {
-    if (activeChatId === null || conversationModel.isLoading || conversationModel.loadingReply) {
+    if (!canDelete) {
       return false;
     }
 
@@ -101,20 +102,21 @@ const ChatPage = observer(() => {
   };
 
   return (
-    <Group className="chatLayout" gap={0} wrap="nowrap" align="stretch" h="100dvh" mih={0}>
+    <Group className="screenLayout" gap={0} wrap="nowrap" align="stretch" h="100dvh" mih={0}>
+      <ChatMainArea
+        title={activeChatTitle()}
+        canDelete={canDelete}
+        conversationModel={conversationModel}
+        onSendMessage={handleSendMessage}
+        onDeleteChat={handleDeleteChat}
+        setIsMobileSidebarOpen={setIsMobileSidebarOpen}
+        isMobileSidebarOpen={isMobileSidebarOpen}
+      />
+
       <ChatSidebar
         historyModel={historyModel}
         selectChat={selectChat}
         startNewChat={startNewChat}
-        onLogout={() => authModel.logout()}
-        isMobileOpen={isMobileSidebarOpen}
-      />
-
-      <ChatMainArea
-        title={activeChatTitle()}
-        conversationModel={conversationModel}
-        onSendMessage={handleSendMessage}
-        onDeleteChat={handleDeleteChat}
         setIsMobileSidebarOpen={setIsMobileSidebarOpen}
         isMobileSidebarOpen={isMobileSidebarOpen}
       />

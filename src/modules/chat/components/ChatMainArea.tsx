@@ -3,10 +3,11 @@ import { observer } from "mobx-react-lite";
 import ChatHeader from "@/modules/chat/components/ChatHeader";
 import ConversationArea from "@/modules/chat/components/ConversationArea";
 import InputArea from "@/modules/chat/components/InputArea";
-import type {IConversationModel}  from "@/modules/chat/models/ConversationModel";
+import type { IConversationModel } from "@/modules/chat/models/ConversationModel";
 
 interface ChatMainAreaProps {
   title: string;
+  canDelete: boolean;
   conversationModel: IConversationModel;
   onSendMessage: () => Promise<void>;
   onDeleteChat: () => Promise<boolean>;
@@ -17,13 +18,13 @@ interface ChatMainAreaProps {
 const ChatMainArea = observer(
   ({
     title,
+    canDelete,
     conversationModel,
     onSendMessage,
     onDeleteChat,
     setIsMobileSidebarOpen,
     isMobileSidebarOpen,
   }: ChatMainAreaProps) => {
-
     return (
       <Stack
         className={`chatMainPane${isMobileSidebarOpen ? "" : " chatMobilePaneActive"}`}
@@ -35,7 +36,7 @@ const ChatMainArea = observer(
         bg="var(--color-surface)"
       >
         <ChatHeader
-          canDelete={conversationModel.chatId !== null && !conversationModel.isLoading && !conversationModel.loadingReply}
+          canDelete={canDelete}
           title={title}
           onDelete={onDeleteChat}
           setIsMobileSidebarOpen={setIsMobileSidebarOpen}

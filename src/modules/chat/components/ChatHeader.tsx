@@ -15,23 +15,7 @@ const ChatHeader = ({ canDelete, title, onDelete, setIsMobileSidebarOpen }: Chat
 
   return (
     <>
-      <Group justify="space-between" px="lg" h={66} className="chatHeader">
-        <Group gap="xs" wrap="nowrap" className="chatHeaderTitleGroup">
-          <ActionIcon
-            className="chatMobileMenuButton"
-            variant="subtle"
-            color="var(--color-muted)"
-            aria-label="פתח רשימת שיחות"
-            onClick={() => setIsMobileSidebarOpen(true)}>
-
-            <IconMenu2 size={22}/>
-          </ActionIcon>
-
-          <Title order={4} c="var(--color-ink)" className="chatHeaderTitle">
-            {title}
-          </Title>
-        </Group>
-
+      <Group justify="space-between" px="lg" mih={66} className="chatHeader">
         <ActionIcon
           className="chatDeleteButton"
           variant="subtle"
@@ -42,6 +26,22 @@ const ChatHeader = ({ canDelete, title, onDelete, setIsMobileSidebarOpen }: Chat
         >
           <IconTrash size={20} />
         </ActionIcon>
+
+        <Group gap="xs" wrap="nowrap" className="chatHeaderTitleGroup">
+          <Title order={4} c="var(--color-ink)" className="chatHeaderTitle">
+            {title}
+          </Title>
+
+          <ActionIcon
+            className="chatMobileMenuButton"
+            variant="subtle"
+            color="var(--color-muted)"
+            aria-label="פתח רשימת שיחות"
+            onClick={() => setIsMobileSidebarOpen(true)}
+          >
+            <IconMenu2 size={22} />
+          </ActionIcon>
+        </Group>
       </Group>
       
       <DeleteChatDialog
