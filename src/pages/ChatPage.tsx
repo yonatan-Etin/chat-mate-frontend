@@ -48,7 +48,10 @@ const ChatPage = observer(() => {
     }
 
     if (activeChatId !== null) {
-      await conversationModel.sendMessage(activeChatId);
+      const sent = await conversationModel.sendMessage(activeChatId);
+      if (sent) {
+        historyModel.moveChatToTop(activeChatId);
+      }
       return;
     }
 
@@ -62,7 +65,11 @@ const ChatPage = observer(() => {
     conversationModel.setChatId(chatId);
     historyModel.setChatId(chatId);
     await historyModel.loadChats();
-    await conversationModel.sendMessage(chatId);
+    const sent = await conversationModel.sendMessage(chatId);
+
+    if (sent) {
+      historyModel.moveChatToTop(chatId);
+    }
   };
 
   const handleDeleteChat = async (): Promise<boolean> => {

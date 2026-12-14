@@ -9,6 +9,7 @@ export interface IHistoryModel {
   readonly error: string | null;
 
   setChatId(chatId: string | null): void;
+  moveChatToTop(chatId: string): void;
   deleteChat(chatId: string): Promise<boolean>;
   loadChats(): Promise<void>;
   clearError(): void;
@@ -58,6 +59,15 @@ export class HistoryModel implements IHistoryModel {
 
   setChatId(chatId: string | null) {
     this._chatId = chatId;
+  }
+
+  moveChatToTop(chatId: string) {
+    const chat = this._chats.find((chat) => chat.id === chatId);
+    if (!chat || this._chats[0]?.id === chatId) {
+      return;
+    }
+
+    this.setChats([chat, ...this._chats.filter((chat) => chat.id !== chatId)]);
   }
 
   async deleteChat(chatId: string): Promise<boolean> {
