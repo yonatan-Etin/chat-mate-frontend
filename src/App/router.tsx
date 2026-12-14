@@ -1,6 +1,6 @@
 import { createBrowserRouter, Navigate } from "react-router-dom";
-import ChatPage from "@/modules/chat/components/ChatPage";
-import LoginPage from "@/modules/auth/components/LoginPage";
+import ChatPage from "@/pages/ChatPage";
+import LoginPage from "@/pages/LoginPage";
 import { AppRoutes } from "@/modules/auth/utils/const";
 import ProtectedRoute from "@/App/ProtectedRoute";
 

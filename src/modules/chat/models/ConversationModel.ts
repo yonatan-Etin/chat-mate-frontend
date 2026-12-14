@@ -2,36 +2,41 @@ import { makeAutoObservable, runInAction } from "mobx";
 import { createChatApi, loadChatApi, sendMessageApi } from "@/modules/chat/services/chatApi";
 import { messageRole, type ChatMessageType } from "@/modules/chat/types/chatTypes";
 
-interface IConversationModel {
+export interface IConversationModel {
+  readonly chatId: string | null;
   readonly messages: ChatMessageType[];
   readonly isLoading: boolean;
   readonly error: string | null;
   readonly draftMessage: string;
   readonly loadingReply: boolean;
-  readonly isTemporary: boolean;
 
+  setChatId(chatId: string | null): void;
+  createChat(title: string): Promise<string | null>;
   loadMessages(chatId: string): Promise<void>;
   sendMessage(chatId: string): Promise<boolean>;
   setDraftMessage(message: string): void;
-  setIsTemporary(isTemporary: boolean): void;
   clearError(): void;
-  persistChat(title: string): Promise<string | null>;
 }
 
-class ConversationModel implements IConversationModel {
+export class ConversationModel implements IConversationModel {
+  private _chatId: string | null;
   private _messages: ChatMessageType[] = [];
   private _isLoading = false;
   private _error: string | null = null;
   private _draftMessage: string = "";
   private _loadingReply: boolean = false;
-  private _isTemporary: boolean = true;
 
-  private constructor() {
+  private constructor(chatId: string | null) {
+    this._chatId = chatId;
     makeAutoObservable(this);
   }
 
-  static create() {
-    return new ConversationModel();
+  static create(chatId: string | null = null) {
+    return new ConversationModel(chatId);
+  }
+
+  get chatId() {
+    return this._chatId;
   }
 
   get messages() {
@@ -54,8 +59,8 @@ class ConversationModel implements IConversationModel {
     return this._loadingReply;
   }
 
-  get isTemporary() {
-    return this._isTemporary;
+  setChatId(chatId: string | null) {
+    this._chatId = chatId;
   }
 
   private setMessages(messages: ChatMessageType[]) {
@@ -74,8 +79,28 @@ class ConversationModel implements IConversationModel {
     this._loadingReply = loadingReply;
   }
 
-  setIsTemporary(isTemporary: boolean) {
-    this._isTemporary = isTemporary;
+  async createChat(title: string): Promise<string | null> {
+    this.setIsLoading(true);
+    this.setError(null);
+
+    try {
+      const chat = await createChatApi(title);
+      return chat.id;
+    } catch (error) {
+      runInAction(() => {
+        if (error instanceof Error && error.message) {
+          this.setError(error.message);
+        } else {
+          this.setError("יצירת השיחה נכשלה. נסו שוב.");
+        }
+      });
+
+      return null;
+    } finally {
+      runInAction(() => {
+        this.setIsLoading(false);
+      });
+    }
   }
 
   async loadMessages(chatId: string): Promise<void> {
@@ -156,42 +181,5 @@ class ConversationModel implements IConversationModel {
   clearError() {
     this.setError(null);
   }
-
-  async persistChat(title: string): Promise<string | null> {
-    if (!this._isTemporary) {
-      return null;
-    }
-
-    if (this._isLoading || this._loadingReply) {
-      return null;
-    }
-
-    this.setIsLoading(true);
-    this.setError(null);
-
-    try {
-      const chat = await createChatApi(title);
-      runInAction(() => {
-        this.setIsTemporary(false);
-      });
-
-      return chat.id;
-    } catch (error) {
-      runInAction(() => {
-        if (error instanceof Error && error.message) {
-          this.setError(error.message);
-        } else {
-          this.setError("שמירת השיחה נכשלה. נסו שוב.");
-        }
-      });
-
-      return null;
-    } finally {
-      runInAction(() => {
-        this.setIsLoading(false);
-      });
-    }
-  }
 }
 
-export default ConversationModel;

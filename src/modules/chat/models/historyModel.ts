@@ -1,21 +1,22 @@
 import { makeAutoObservable, runInAction } from "mobx";
 import type { ChatType } from "@/modules/chat/types/chatTypes";
 import { deleteChatApi, loadChatsApi } from "@/modules/chat/services/chatApi";
-import { DEFAULT_TEMPORARY_CHAT_TITLE } from "@/modules/chat/utils/const";
 
-interface IHistoryModel {
+export interface IHistoryModel {
+  readonly chatId: string | null;
   readonly chats: ChatType[];
   readonly isLoading: boolean;
   readonly error: string | null;
 
-  createTemporaryChat(): ChatType;
+  setChatId(chatId: string | null): void;
+  moveChatToTop(chatId: string): void;
   deleteChat(chatId: string): Promise<boolean>;
   loadChats(): Promise<void>;
   clearError(): void;
-  clear(): void;
 }
 
-class HistoryModel implements IHistoryModel {
+export class HistoryModel implements IHistoryModel {
+  private _chatId: string | null = null;
   private _chats: ChatType[] = [];
   private _isLoading = false;
   private _error: string | null = null;
@@ -24,8 +25,12 @@ class HistoryModel implements IHistoryModel {
     makeAutoObservable(this);
   }
 
-  static create(): IHistoryModel {
+  static create(): HistoryModel {
     return new HistoryModel();
+  }
+
+  get chatId() {
+    return this._chatId;
   }
 
   get chats() {
@@ -52,15 +57,17 @@ class HistoryModel implements IHistoryModel {
     this._error = error;
   }
 
-  createTemporaryChat(): ChatType {
-    const temporaryChat: ChatType = {
-      id: crypto.randomUUID(),
-      messages: [],
-      title: DEFAULT_TEMPORARY_CHAT_TITLE,
-      createdAt: new Date().toISOString(),
-    };
+  setChatId(chatId: string | null) {
+    this._chatId = chatId;
+  }
 
-    return temporaryChat;
+  moveChatToTop(chatId: string) {
+    const chat = this._chats.find((chat) => chat.id === chatId);
+    if (!chat || this._chats[0]?.id === chatId) {
+      return;
+    }
+
+    this.setChats([chat, ...this._chats.filter((chat) => chat.id !== chatId)]);
   }
 
   async deleteChat(chatId: string): Promise<boolean> {
@@ -116,11 +123,4 @@ class HistoryModel implements IHistoryModel {
     this.setError(null);
   }
 
-  clear() {
-    this.setChats([]);
-    this.setIsLoading(false);
-    this.setError(null);
-  }
 }
-
-export const historyModel: IHistoryModel = HistoryModel.create();

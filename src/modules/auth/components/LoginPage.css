@@ -7,7 +7,6 @@
 
 .loginBrandPanel {
   flex: 1 1 50%;
-  min-height: 100vh;
   overflow: hidden;
   padding: 48px;
 }
@@ -35,13 +34,13 @@
 }
 
 .loginForm .loginTextInput {
-  height: 44px;
+  min-height: 44px;
   border-color: var(--color-border);
   text-align: right;
 }
 
 .loginForm .loginPasswordInput {
-  height: 44px;
+  min-height: 44px;
   border-color: var(--color-border);
 }
 
@@ -78,16 +77,20 @@
   }
 
   .loginBrandPanel {
-    min-height: 260px;
-    padding: 32px 24px;
+    order: 0;
+    flex: 0 0 auto;
+    overflow: visible;
+    padding: 32px 24px 16px;
   }
 
   .loginFormPanel {
-    padding: 32px 24px 48px;
+    order: 1;
+    flex: 0 0 auto;
+    padding: 16px 24px 32px;
   }
 
   .loginForm {
-    padding: 28px 24px;
+    padding: 24px 20px;
     border-radius: 18px;
   }
 }

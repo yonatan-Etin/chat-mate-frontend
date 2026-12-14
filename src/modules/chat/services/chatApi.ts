@@ -45,7 +45,7 @@ export const loadChatApi = async (chatId: string): Promise<ChatType> => {
 
 export const sendMessageApi = async (chatId: string, message: string): Promise<ChatMessageType> => {
   try {
-    const response = await api.patch(`${CHAT_PATH}/${chatId}`, { content: message, role: messageRole.user });
+    const response = await api.post(`${CHAT_PATH}/${chatId}/messages`, { content: message, role: messageRole.user });
 
     return response.data;
   } catch (error) {

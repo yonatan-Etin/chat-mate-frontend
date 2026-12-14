@@ -1,7 +1,6 @@
 import { makeAutoObservable, runInAction } from "mobx";
 import { loginApi } from "@/modules/auth/services/authApi";
 import { TOKEN_STORAGE_KEY } from "@/modules/auth/utils/const";
-import { historyModel } from "@/modules/chat/models/historyModel";
 import type { LoginInput } from "@/modules/auth/types/authTypes";
 
 interface IAuthModel {
@@ -91,8 +90,6 @@ class AuthModel implements IAuthModel {
     localStorage.removeItem(TOKEN_STORAGE_KEY);
     this.setToken(null);
     this.setError(null);
-
-    historyModel.clear();
   }
 }
 

@@ -2,10 +2,9 @@ import { ActionIcon, Group, Textarea } from "@mantine/core";
 import { IconSend } from "@tabler/icons-react";
 import type { KeyboardEvent } from "react";
 import { observer } from "mobx-react-lite";
-import ConversationModel from "@/modules/chat/models/ConversationModel";
-
+import type { IConversationModel } from "../models/ConversationModel";
 interface InputAreaProps {
-  conversationModel: ConversationModel;
+  conversationModel: IConversationModel;
   onSendMessage: () => Promise<void>;
 }
 
@@ -31,6 +30,19 @@ const InputArea = observer(({ conversationModel, onSendMessage }: InputAreaProps
 
   return (
     <Group wrap="nowrap" align="center" p="lg" className="chatInputArea">
+      <ActionIcon
+        type="button"
+        size="lg"
+        radius="md"
+        bg="var(--color-primary)"
+        aria-label="שלח הודעה"
+        className="chatPrimaryButton"
+        disabled={!canSend}
+        onClick={handleSend}
+      >
+        <IconSend size={18} />
+      </ActionIcon>
+
       <Textarea
         flex={1}
         radius="md"
@@ -45,19 +57,6 @@ const InputArea = observer(({ conversationModel, onSendMessage }: InputAreaProps
         onKeyDown={handleKeyDown}
         disabled={conversationModel.isLoading || conversationModel.loadingReply}
       />
-
-      <ActionIcon
-        type="button"
-        size="lg"
-        radius="md"
-        bg="var(--color-primary)"
-        aria-label="שלח הודעה"
-        className="chatPrimaryButton"
-        disabled={!canSend}
-        onClick={handleSend}
-      >
-        <IconSend size={18} />
-      </ActionIcon>
     </Group>
   );
 });

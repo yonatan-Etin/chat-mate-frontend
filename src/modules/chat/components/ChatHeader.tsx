@@ -4,44 +4,44 @@ import { IconMenu2, IconTrash } from "@tabler/icons-react";
 import DeleteChatDialog from "@/modules/chat/components/DeleteChatDialog";
 
 interface ChatHeaderProps {
-  isTemporary: boolean;
+  canDelete: boolean;
   title: string;
   onDelete: () => Promise<boolean>;
   setIsMobileSidebarOpen: (isOpen: boolean) => void;
 }
 
-const ChatHeader = ({ isTemporary, title, onDelete, setIsMobileSidebarOpen }: ChatHeaderProps) => {
+const ChatHeader = ({ canDelete, title, onDelete, setIsMobileSidebarOpen }: ChatHeaderProps) => {
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
 
   return (
     <>
-      <Group justify="space-between" px="lg" h={66} className="chatHeader">
-        <Group gap="xs" wrap="nowrap" className="chatHeaderTitleGroup">
-          <ActionIcon
-            className="chatMobileMenuButton"
-            variant="subtle"
-            color="var(--color-muted)"
-            aria-label="פתח רשימת שיחות"
-            onClick={() => setIsMobileSidebarOpen(true)}>
-
-            <IconMenu2 size={22}/>
-          </ActionIcon>
-
-          <Title order={4} c="var(--color-ink)" className="chatHeaderTitle">
-            {title}
-          </Title>
-        </Group>
-
+      <Group justify="space-between" px="lg" mih={66} className="chatHeader">
         <ActionIcon
           className="chatDeleteButton"
           variant="subtle"
           color="var(--color-muted)"
           aria-label="מחק שיחה"
-          disabled={isTemporary}
+          disabled={!canDelete}
           onClick={() => setIsDeleteDialogOpen(true)}
         >
           <IconTrash size={20} />
         </ActionIcon>
+
+        <Group gap="xs" wrap="nowrap" className="chatHeaderTitleGroup">
+          <Title order={4} c="var(--color-ink)" className="chatHeaderTitle">
+            {title}
+          </Title>
+
+          <ActionIcon
+            className="chatMobileMenuButton"
+            variant="subtle"
+            color="var(--color-muted)"
+            aria-label="פתח רשימת שיחות"
+            onClick={() => setIsMobileSidebarOpen(true)}
+          >
+            <IconMenu2 size={22} />
+          </ActionIcon>
+        </Group>
       </Group>
       
       <DeleteChatDialog

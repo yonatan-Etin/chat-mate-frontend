@@ -2,14 +2,13 @@ import { Alert, Group, Loader, Stack, Title } from "@mantine/core";
 import { IconMessages } from "@tabler/icons-react";
 import { useEffect, useRef } from "react";
 import { observer } from "mobx-react-lite";
-import ConversationModel from "@/modules/chat/models/ConversationModel";
 import MessageBubble from "@/modules/chat/components/MessageBubble";
 import ChatMessageRow from "@/modules/chat/components/ChatMessageRow";
 import { messageRole, type ChatMessageType } from "@/modules/chat/types/chatTypes";
+import type { IConversationModel } from "../models/ConversationModel";
 
 interface ConversationAreaProps {
-  activeChatId: string;
-  conversationModel: ConversationModel;
+  conversationModel: IConversationModel;
 }
 
 interface ConversationMessagesProps {
@@ -29,10 +28,10 @@ const ConversationMessages = ({ isLoading, messages }: ConversationMessagesProps
   if (messages.length === 0) {
     return (
       <Stack flex={1} align="center" justify="center" ta="center" gap="sm">
-        <IconMessages size={96} stroke={1.2} color="var(--color-primary)" aria-hidden="true" />
+        <IconMessages size={96} stroke={1.2} color="var(--color-primary)" aria-hidden="true"/>
 
         <Title order={3} c="var(--color-ink)">
-          No message history, say hi!
+          !No message history, say hi
         </Title>
       </Stack>
     );
@@ -49,8 +48,8 @@ const ConversationMessages = ({ isLoading, messages }: ConversationMessagesProps
   });
 };
 
-const ConversationArea = observer(({ activeChatId, conversationModel }: ConversationAreaProps) => {
-  const { messages } = conversationModel;
+const ConversationArea = observer(({ conversationModel }: ConversationAreaProps) => {
+  const { chatId, messages } = conversationModel;
   const scrollAreaRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -59,7 +58,7 @@ const ConversationArea = observer(({ activeChatId, conversationModel }: Conversa
     if (scrollArea) {
       scrollArea.scrollTop = scrollArea.scrollHeight;
     }
-  }, [activeChatId, messages.length]);
+  }, [chatId, messages.length]);
 
   return (
     <Stack ref={scrollAreaRef} flex={1} mih={0} gap="md" p="xl" className="chatConversationArea">
