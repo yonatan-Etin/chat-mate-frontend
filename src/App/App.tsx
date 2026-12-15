@@ -1,11 +1,11 @@
 import { RouterProvider } from "react-router-dom";
 import router from "@/App/router";
-import SessionTabGuard from "@/App/SessionTabGuard";
+import AuthSessionGuard from "@/App/authSessionGuard";
 
 const App = () => (
-  <SessionTabGuard>
+  <AuthSessionGuard>
     <RouterProvider router={router} />
-  </SessionTabGuard>
+  </AuthSessionGuard>
 );
 
 export default App;
