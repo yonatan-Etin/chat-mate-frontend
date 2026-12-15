@@ -16,7 +16,9 @@ const ChatPage = observer(() => {
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
   const historyModel = useMemo(() => HistoryModel.create(), []);
 
-  const canDelete = activeChatId !== null && !conversationModel.isLoading && !conversationModel.loadingReply;
+  const canDelete = activeChatId !== null 
+    && !conversationModel.isLoading 
+    && !conversationModel.loadingReply;
 
   const selectChat = async (chat: ChatType) => {
     if (conversationModel.isLoading) {

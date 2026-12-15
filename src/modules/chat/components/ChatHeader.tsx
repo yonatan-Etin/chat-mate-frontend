@@ -39,7 +39,7 @@ const ChatHeader = ({ canDelete, title, onDelete, setIsMobileSidebarOpen }: Chat
             aria-label="פתח רשימת שיחות"
             onClick={() => setIsMobileSidebarOpen(true)}
           >
-            <IconMenu2 size={22} />
+            <IconMenu2 size={22}/>
           </ActionIcon>
         </Group>
       </Group>
