@@ -32,7 +32,6 @@ const LoginPage = observer(() => {
             alt="ChatMate robot"
             w={{ base: 104, sm: 156 }}
             h={{ base: 104, sm: 156 }}
-            mb={{ base: 12, sm: 22 }}
             fit="contain"
           />
 
