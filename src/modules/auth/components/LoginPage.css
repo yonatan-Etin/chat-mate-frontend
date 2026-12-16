@@ -25,7 +25,7 @@
 
 .loginForm {
   width: 100%;
-  max-width: 460px;
+  max-width: 85%;
   padding: clamp(28px, 4vw, 48px);
   border: 1px solid var(--color-border);
   border-radius: 20px;
