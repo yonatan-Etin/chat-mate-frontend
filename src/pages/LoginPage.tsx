@@ -2,6 +2,7 @@ import { Group, Image, Stack, Text, Title } from "@mantine/core";
 import { observer } from "mobx-react-lite";
 import { Navigate } from "react-router-dom";
 import robotAvatar from "@/assets/regularBot.png";
+import loginBackground from "@/assets/loginBackground.png";
 import { authModel } from "@/modules/auth/models/authModel";
 import LoginForm from "@/modules/auth/components/LoginForm";
 import { AppRoutes } from "@/modules/auth/utils/const";
@@ -14,8 +15,15 @@ const LoginPage = observer(() => {
 
   return (
     <main className="loginPage">
-      <Group gap={0} align="stretch" wrap="nowrap" mih="100vh" c="var(--color-ink)" className="loginPageLayout">
-        
+      <Group
+        gap={0}
+        align="stretch"
+        wrap="nowrap"
+        mih="100vh"
+        c="var(--color-ink)"
+        bg={`url(${loginBackground})`}
+        className="loginPageLayout"
+      >
         <LoginForm />
 
         <Stack className="loginBrandPanel" align="center" justify="center" gap={0} ta="center">
