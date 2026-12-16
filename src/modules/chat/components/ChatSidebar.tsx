@@ -105,12 +105,12 @@ const ChatSidebar = observer(
               color="var(--color-sidebar-muted)"
               className="chatSidebarButton"
               justify="space-between"
-              leftSection={<IconChevronDown size={16}/>}
+              leftSection={<IconChevronDown size={16} />}
             >
               השיחות שלי
             </Button>
           </Menu.Target>
-          <Dropdown/>
+          <Dropdown />
         </Menu>
 
         <Button
@@ -119,7 +119,7 @@ const ChatSidebar = observer(
           color="var(--color-surface)"
           className="chatSidebarButton"
           justify="flex-end"
-          rightSection={<IconLogout size={18}/>}
+          rightSection={<IconLogout size={18} />}
           onClick={() => authModel.logout()}
         >
           התנתקות

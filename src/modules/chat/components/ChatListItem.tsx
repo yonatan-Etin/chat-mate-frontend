@@ -28,7 +28,7 @@ const ChatListItem = ({ chat, isActive, onSelect }: ChatListItemProps) => {
         </Text>
       }
     >
-      <Text ta="right" size="sm" truncate="end" c="var(--color-surface)">
+      <Text ta="start" size="sm" truncate="end" c="var(--color-surface)" dir="auto">
         {chat.title}
       </Text>
     </Menu.Item>
