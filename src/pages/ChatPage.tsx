@@ -95,20 +95,12 @@ const ChatPage = observer(() => {
     return true;
   };
 
-  const activeChatTitle = () => {
-    const activeChat = historyModel.chats.find((chat) => chat.id === activeChatId);
-
-    if (activeChat) {
-      return activeChat.title;
-    }
-
-    return DEFAULT_CHAT_TITLE;
-  };
+  const activeChatTitle = historyModel.chats.find((chat) => chat.id === activeChatId)?.title ?? DEFAULT_CHAT_TITLE;
 
   return (
     <Group className="screenLayout" gap={0} wrap="nowrap" align="stretch" h="100dvh" mih={0}>
       <ChatMainArea
-        title={activeChatTitle()}
+        title={activeChatTitle}
         canDelete={canDelete}
         conversationModel={conversationModel}
         onSendMessage={handleSendMessage}

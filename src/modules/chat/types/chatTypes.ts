@@ -1,4 +1,4 @@
-export enum messageRole	 {
+export enum messageRole {
 	user = "user",
 	assistant = "assistant",
 }

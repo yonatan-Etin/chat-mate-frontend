@@ -28,7 +28,7 @@ const ConversationMessages = ({ isLoading, messages }: ConversationMessagesProps
   if (messages.length === 0) {
     return (
       <Stack flex={1} align="center" justify="center" ta="center" gap="sm">
-        <IconMessages size={96} stroke={1.2} color="var(--color-primary)" aria-hidden="true"/>
+        <IconMessages size={96} stroke={1.2} color="var(--color-primary)" aria-hidden="true" />
 
         <Title order={3} c="var(--color-ink)">
           !No message history, say hi
