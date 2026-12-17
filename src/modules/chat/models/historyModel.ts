@@ -122,5 +122,4 @@ export class HistoryModel implements IHistoryModel {
   clearError() {
     this.setError(null);
   }
-
 }

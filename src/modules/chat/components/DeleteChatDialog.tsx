@@ -25,7 +25,7 @@ const DeleteChatDialog = ({ opened, onClose, onConfirm }: DeleteChatDialogProps)
   };
 
   return (
-    <Modal opened={opened} onClose={onClose} centered>
+    <Modal opened={opened} onClose={onClose} centered zIndex={400}>
       <Stack align="center" gap="md">
         <Avatar size={72} radius="xl" color="red" variant="light">
           <IconTrash size={36} stroke={1.8} />

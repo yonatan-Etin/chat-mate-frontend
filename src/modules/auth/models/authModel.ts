@@ -9,6 +9,7 @@ interface IAuthModel {
   readonly error: string | null;
 
   login(input: LoginInput): Promise<boolean>;
+  syncTokenFromStorage(token: string | null): void;
   logout(): void;
 }
 
@@ -89,6 +90,11 @@ class AuthModel implements IAuthModel {
   logout() {
     localStorage.removeItem(TOKEN_STORAGE_KEY);
     this.setToken(null);
+    this.setError(null);
+  }
+
+  syncTokenFromStorage(token: string | null) {
+    this.setToken(token);
     this.setError(null);
   }
 }

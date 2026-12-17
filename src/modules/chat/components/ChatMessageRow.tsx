@@ -26,7 +26,12 @@ const ChatMessageRow = ({ isUser, children }: ChatMessageRowProps) => (
     {children}
 
     {!isUser && (
-      <Avatar src={robotAvatar} alt="ChatMate" size={MESSAGE_AVATAR_SIZE} radius="xl" bg="var(--color-primary-soft)" />
+      <Avatar 
+        src={robotAvatar}
+        alt="ChatMate"
+        size={MESSAGE_AVATAR_SIZE}
+        radius="xl"
+        bg="var(--color-primary-soft)" />
     )}
   </Group>
 );

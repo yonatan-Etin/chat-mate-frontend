@@ -130,11 +130,12 @@ export class ConversationModel implements IConversationModel {
 
   async sendMessage(chatId: string): Promise<boolean> {
     const content = this._draftMessage.trim();
+    
     if (!content || this._loadingReply || this._isLoading) {
       return false;
     }
 
-    const userMessage: ChatMessageType = {
+    const tempMessage: ChatMessageType = {
       id: crypto.randomUUID(),
       role: messageRole.user,
       content,
@@ -142,22 +143,26 @@ export class ConversationModel implements IConversationModel {
     };
 
     runInAction(() => {
-      this.setMessages([...this._messages, userMessage]);
+      this.setMessages([...this._messages, tempMessage]);
       this.setLoadingReply(true);
       this.setError(null);
     });
 
     try {
-      const assistantMessage = await sendMessageApi(chatId, content);
+      const { userMessage, botMessage } = await sendMessageApi(chatId, content);
       runInAction(() => {
-        this.setMessages([...this._messages, assistantMessage]);
+        this.setMessages([
+          ...this._messages.filter((m) => m.id !== tempMessage.id),
+          userMessage,
+          botMessage,
+        ]);
         this.setDraftMessage("");
       });
 
       return true;
     } catch (error) {
       runInAction(() => {
-        this.setMessages(this._messages.filter((message) => message.id !== userMessage.id));
+        this.setMessages(this._messages.filter((message) => message.id !== tempMessage.id));
         this.setDraftMessage(content);
         if (error instanceof Error && error.message) {
           this.setError(error.message);
