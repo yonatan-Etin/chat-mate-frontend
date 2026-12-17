@@ -1,17 +1,6 @@
 import axios from "axios";
 import { AUTH_UNAUTHORIZED_EVENT, TOKEN_STORAGE_KEY } from "@/modules/auth/utils/const";
-
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL?.trim();
-
-if (!API_BASE_URL) {
-  throw new Error("VITE_API_BASE_URL is required");
-}
-
-const API_BASE_URL_PARSED = new URL(API_BASE_URL);
-
-if (API_BASE_URL_PARSED.protocol !== "http:" && API_BASE_URL_PARSED.protocol !== "https:") {
-  throw new Error("VITE_API_BASE_URL must use HTTP or HTTPS");
-}
+import { API_BASE_URL } from "@/config/env";
 
 const api = axios.create({
   baseURL: API_BASE_URL,

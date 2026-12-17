@@ -23,6 +23,7 @@ const AuthSessionGuard = observer(({ children }: AuthSessionGuardProps) => {
         }
       }
     };
+    
     const handleUnauthorized = () => {
       authModel.logout();
     };
