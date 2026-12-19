@@ -6,9 +6,11 @@ export enum messageRole {
 export interface ChatType {
 	id: string;
 	messages: ChatMessageType[];
-	title: string;
+	title: string | null;
 	createdAt: string;
 }
+
+export type ChatListItemType = Omit<ChatType, "messages">;
 
 export interface ChatMessageType {
 	id: string;

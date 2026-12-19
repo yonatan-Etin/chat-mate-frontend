@@ -5,8 +5,6 @@ import ChatSidebar from "@/modules/chat/components/ChatSidebar";
 import ChatMainArea from "@/modules/chat/components/ChatMainArea";
 import { ConversationModel } from "@/modules/chat/models/ConversationModel";
 import { HistoryModel } from "@/modules/chat/models/historyModel";
-import { createChatTitle } from "@/modules/chat/utils/chatUtils";
-import { DEFAULT_CHAT_TITLE } from "@/modules/chat/utils/const";
 import "@/modules/chat/components/Chat.css";
 
 const ChatPage = observer(() => {
@@ -29,7 +27,7 @@ const ChatPage = observer(() => {
     setActiveChatId(chatId);
     historyModel.setChatId(chatId);
 
-    await newConversationModel.loadMessages(chatId);
+    await newConversationModel.loadChat(chatId);
   };
 
   const startTempChat = () => {
@@ -44,18 +42,18 @@ const ChatPage = observer(() => {
   };
 
   const startNewChat = async (): Promise<string | null> => {
-    const title = createChatTitle(conversationModel.draftMessage) || DEFAULT_CHAT_TITLE;
-    const chatId = await conversationModel.createChat(title);
-    if (chatId === null) {
+    const chat = await conversationModel.createChat();
+    
+    if (chat === null) {
       return null;
     }
 
-    setActiveChatId(chatId);
-    conversationModel.setChatId(chatId);
-    historyModel.setChatId(chatId);
+    setActiveChatId(chat.id);
+    conversationModel.setChatId(chat.id);
+    historyModel.setChatId(chat.id);
+    historyModel.addChat(chat);
 
-    await historyModel.loadChats();
-    return chatId;
+    return chat.id;
   };
 
   const handleSendMessage = async () => {
@@ -95,12 +93,9 @@ const ChatPage = observer(() => {
     return true;
   };
 
-  const activeChatTitle = historyModel.chats.find((chat) => chat.id === activeChatId)?.title ?? DEFAULT_CHAT_TITLE;
-
   return (
     <Group className="screenLayout" gap={0} wrap="nowrap" align="stretch" h="100dvh" mih={0}>
       <ChatMainArea
-        title={activeChatTitle}
         canDelete={canDelete}
         conversationModel={conversationModel}
         onSendMessage={handleSendMessage}

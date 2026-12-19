@@ -6,7 +6,6 @@ import InputArea from "@/modules/chat/components/InputArea";
 import type { IConversationModel } from "@/modules/chat/models/ConversationModel";
 
 interface ChatMainAreaProps {
-  title: string;
   canDelete: boolean;
   conversationModel: IConversationModel;
   onSendMessage: () => Promise<void>;
@@ -17,7 +16,6 @@ interface ChatMainAreaProps {
 
 const ChatMainArea = observer(
   ({
-    title,
     canDelete,
     conversationModel,
     onSendMessage,
@@ -37,7 +35,7 @@ const ChatMainArea = observer(
       >
         <ChatHeader
           canDelete={canDelete}
-          title={title}
+          title={conversationModel.title}
           onDelete={onDeleteChat}
           setIsMobileSidebarOpen={setIsMobileSidebarOpen}
         />

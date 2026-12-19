@@ -11,9 +11,12 @@ interface AuthSessionGuardProps {
 
 const AuthSessionGuard = observer(({ children }: AuthSessionGuardProps) => {
   const isAuthenticated = Boolean(authModel.token);
-  const [status, setStatus] = useState(SessionTabStatus.checking);
+  const [status, setStatus] = useState(SessionTabStatus.Checking);
 
   useEffect(() => {
+    const controller = new AbortController();
+    const { signal } = controller;
+
     const handleStorage = (event: StorageEvent) => {
       if (event.key === TOKEN_STORAGE_KEY) {
         if (event.newValue === null) {
@@ -28,12 +31,11 @@ const AuthSessionGuard = observer(({ children }: AuthSessionGuardProps) => {
       authModel.logout();
     };
 
-    window.addEventListener("storage", handleStorage);
-    window.addEventListener(AUTH_UNAUTHORIZED_EVENT, handleUnauthorized);
+    window.addEventListener("storage", handleStorage, { signal });
+    window.addEventListener(AUTH_UNAUTHORIZED_EVENT, handleUnauthorized, { signal });
 
     return () => {
-      window.removeEventListener("storage", handleStorage);
-      window.removeEventListener(AUTH_UNAUTHORIZED_EVENT, handleUnauthorized);
+      controller.abort();
     };
   }, []);
 
@@ -43,20 +45,23 @@ const AuthSessionGuard = observer(({ children }: AuthSessionGuardProps) => {
     }
 
     if (!navigator.locks) {
-      setStatus(SessionTabStatus.unsupported);
+      setStatus(SessionTabStatus.Unsupported);
       return;
     }
 
-    setStatus(SessionTabStatus.checking);
+    setStatus(SessionTabStatus.Checking);
 
     const controller = new AbortController();
+    const { signal } = controller;
+
     const state = { cancelled: false, release: () => {} };
     const activate = () => {
       if (state.cancelled) {
         return;
       }
 
-      setStatus(SessionTabStatus.active);
+      setStatus(SessionTabStatus.Active);
+
       return new Promise<void>((resolve) => {
         state.release = () => {
           resolve();
@@ -74,8 +79,9 @@ const AuthSessionGuard = observer(({ children }: AuthSessionGuardProps) => {
           return;
         }
 
-        setStatus(SessionTabStatus.blocked);
-        return navigator.locks.request(SESSION_TAB_LOCK.name, { signal: controller.signal }, activate);
+        setStatus(SessionTabStatus.Blocked);
+        
+        return navigator.locks.request(SESSION_TAB_LOCK.name, { signal }, activate);
       })
       .catch((error: unknown) => {
         if (error instanceof DOMException && error.name === "AbortError") {
@@ -83,7 +89,7 @@ const AuthSessionGuard = observer(({ children }: AuthSessionGuardProps) => {
         }
 
         console.error("Could not acquire the single-tab session lock", error);
-        setStatus(SessionTabStatus.unsupported);
+        setStatus(SessionTabStatus.Unsupported);
       });
 
     return () => {
@@ -97,7 +103,7 @@ const AuthSessionGuard = observer(({ children }: AuthSessionGuardProps) => {
     return <>{children}</>;
   }
 
-  if (status === SessionTabStatus.checking) {
+  if (status === SessionTabStatus.Checking) {
     return (
       <Center mih="100vh">
         <Loader size="sm" />
@@ -105,7 +111,7 @@ const AuthSessionGuard = observer(({ children }: AuthSessionGuardProps) => {
     );
   }
 
-  if (status === SessionTabStatus.blocked) {
+  if (status === SessionTabStatus.Blocked) {
     return (
       <Center mih="100vh" p="md">
         <Stack align="center" ta="center" maw={480}>
@@ -121,7 +127,7 @@ const AuthSessionGuard = observer(({ children }: AuthSessionGuardProps) => {
     );
   }
 
-  if (status === SessionTabStatus.unsupported) {
+  if (status === SessionTabStatus.Unsupported) {
     return (
       <Center mih="100vh" p="md">
         <Alert color="red" title="לא ניתן לאמת הפעלה בכרטיסייה אחת">

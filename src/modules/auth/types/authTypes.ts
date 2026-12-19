@@ -4,8 +4,8 @@ export interface LoginInput {
 }
 
 export enum SessionTabStatus {
-  checking = "checking",
-  active = "active",
-  blocked = "blocked",
-  unsupported = "unsupported",
+  Checking = "CHECKING",
+  Active = "ACTIVE",
+  Blocked = "BLOCKED",
+  Unsupported = "UNSUPPORTED",
 }

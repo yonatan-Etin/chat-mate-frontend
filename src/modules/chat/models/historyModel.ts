@@ -1,15 +1,16 @@
 import { makeAutoObservable, runInAction } from "mobx";
-import type { ChatType } from "@/modules/chat/types/chatTypes";
+import type { ChatListItemType } from "@/modules/chat/types/chatTypes";
 import { deleteChatApi, loadChatsApi } from "@/modules/chat/services/chatApi";
 
 export interface IHistoryModel {
   readonly chatId: string | null;
-  readonly chats: ChatType[];
+  readonly chats: ChatListItemType[];
   readonly isLoading: boolean;
   readonly error: string | null;
 
   setChatId(chatId: string | null): void;
   moveChatToTop(chatId: string): void;
+  addChat(chat: ChatListItemType): void;
   deleteChat(chatId: string): Promise<boolean>;
   loadChats(): Promise<void>;
   clearError(): void;
@@ -17,7 +18,7 @@ export interface IHistoryModel {
 
 export class HistoryModel implements IHistoryModel {
   private _chatId: string | null = null;
-  private _chats: ChatType[] = [];
+  private _chats: ChatListItemType[] = [];
   private _isLoading = false;
   private _error: string | null = null;
 
@@ -45,7 +46,7 @@ export class HistoryModel implements IHistoryModel {
     return this._error;
   }
 
-  private setChats(chats: ChatType[]) {
+  private setChats(chats: ChatListItemType[]) {
     this._chats = chats;
   }
 
@@ -68,6 +69,10 @@ export class HistoryModel implements IHistoryModel {
     }
 
     this.setChats([chat, ...this._chats.filter((chat) => chat.id !== chatId)]);
+  }
+
+  addChat(chat: ChatListItemType) {
+    this.setChats([chat, ...this._chats.filter((c) => c.id !== chat.id)]);
   }
 
   async deleteChat(chatId: string): Promise<boolean> {

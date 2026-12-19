@@ -1,6 +1,6 @@
 import { RouterProvider } from "react-router-dom";
 import router from "@/App/router";
-import AuthSessionGuard from "@/App/authSessionGuard";
+import AuthSessionGuard from "@/App/AuthSessionGuard";
 
 const App = () => (
   <AuthSessionGuard>
