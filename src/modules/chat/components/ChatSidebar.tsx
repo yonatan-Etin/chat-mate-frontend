@@ -22,8 +22,7 @@ const ChatSidebar = observer(
       historyModel.loadChats();
     }, [historyModel]);
 
-    const Dropdown = () => {
-      return (
+    const dropdown = (
         <Menu.Dropdown p={0} mah={CHAT_LIST_MAX_HEIGHT} className="chatMenuDropdown chatConversationArea">
           {historyModel.error ? (
             <Alert color="red" withCloseButton closeButtonLabel="סגירה" onClose={() => historyModel.clearError()}>
@@ -48,8 +47,7 @@ const ChatSidebar = observer(
             </Text>
           )}
         </Menu.Dropdown>
-      );
-    };
+    );
 
     return (
       <Stack
@@ -110,7 +108,7 @@ const ChatSidebar = observer(
               השיחות שלי
             </Button>
           </Menu.Target>
-          <Dropdown />
+          {dropdown}
         </Menu>
 
         <Button
