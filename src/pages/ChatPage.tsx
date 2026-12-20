@@ -67,7 +67,7 @@ const ChatPage = observer(() => {
   };
 
   const handleSendMessage = async () => {
-    if (conversationModel.isLoading || conversationModel.loadingReply) {
+    if (conversationModel.isLoading || conversationModel.isAwaitingReply) {
       return;
     }
 

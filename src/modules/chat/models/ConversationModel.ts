@@ -10,7 +10,7 @@ export interface IConversationModel {
   readonly isLoading: boolean;
   readonly error: string | null;
   readonly draftMessage: string;
-  readonly loadingReply: boolean;
+  readonly isAwaitingReply: boolean;
   readonly canDelete: boolean;
 
   setChatId(chatId: string | null): void;
@@ -28,7 +28,7 @@ export class ConversationModel implements IConversationModel {
   private _isLoading = false;
   private _error: string | null = null;
   private _draftMessage: string = "";
-  private _loadingReply: boolean = false;
+  private _isAwaitingReply: boolean = false;
 
   private constructor(chatId: string | null) {
     this._chatId = chatId;
@@ -63,12 +63,12 @@ export class ConversationModel implements IConversationModel {
     return this._draftMessage;
   }
 
-  get loadingReply() {
-    return this._loadingReply;
+  get isAwaitingReply() {
+    return this._isAwaitingReply;
   }
 
   get canDelete() {
-    return this._chatId !== null && !this._isLoading && !this._loadingReply;
+    return this._chatId !== null && !this._isLoading && !this._isAwaitingReply;
   }
 
   setChatId(chatId: string | null) {
@@ -91,8 +91,8 @@ export class ConversationModel implements IConversationModel {
     this._error = error;
   }
 
-  private setLoadingReply(loadingReply: boolean) {
-    this._loadingReply = loadingReply;
+  private setIsAwaitingReply(isAwaitingReply: boolean) {
+    this._isAwaitingReply = isAwaitingReply;
   }
 
   async createChat(): Promise<ChatListItemType | null> {
@@ -154,7 +154,7 @@ export class ConversationModel implements IConversationModel {
   async sendMessage(chatId: string): Promise<boolean> {
     const content = this._draftMessage.trim();
 
-    if (!content || this._loadingReply || this._isLoading) {
+    if (!content || this._isAwaitingReply || this._isLoading) {
       return false;
     }
 
@@ -167,7 +167,7 @@ export class ConversationModel implements IConversationModel {
 
     runInAction(() => {
       this.setMessages([...this._messages, tempMessage]);
-      this.setLoadingReply(true);
+      this.setIsAwaitingReply(true);
       this.setError(null);
     });
 
@@ -193,7 +193,7 @@ export class ConversationModel implements IConversationModel {
       return false;
     } finally {
       runInAction(() => {
-        this.setLoadingReply(false);
+        this.setIsAwaitingReply(false);
       });
     }
   }

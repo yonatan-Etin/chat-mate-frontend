@@ -10,7 +10,7 @@ interface InputAreaProps {
 
 const InputArea = observer(({ conversationModel, onSendMessage }: InputAreaProps) => {
   const canSend = Boolean(
-    conversationModel.draftMessage.trim() && !conversationModel.isLoading && !conversationModel.loadingReply,
+    conversationModel.draftMessage.trim() && !conversationModel.isLoading && !conversationModel.isAwaitingReply,
   );
 
   const handleSend = async () => {
@@ -55,7 +55,7 @@ const InputArea = observer(({ conversationModel, onSendMessage }: InputAreaProps
         value={conversationModel.draftMessage}
         onChange={(e) => conversationModel.setDraftMessage(e.target.value)}
         onKeyDown={handleKeyDown}
-        disabled={conversationModel.isLoading || conversationModel.loadingReply}
+        disabled={conversationModel.isLoading || conversationModel.isAwaitingReply}
       />
     </Group>
   );

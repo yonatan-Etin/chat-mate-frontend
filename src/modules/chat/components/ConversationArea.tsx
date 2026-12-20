@@ -64,7 +64,7 @@ const ConversationArea = observer(({ conversationModel }: ConversationAreaProps)
     <Stack ref={scrollAreaRef} flex={1} mih={0} gap="md" p="xl" className="chatConversationArea">
       <ConversationMessages isLoading={conversationModel.isLoading} messages={messages} />
 
-      {conversationModel.loadingReply && (
+      {conversationModel.isAwaitingReply && (
         <ChatMessageRow isUser={false}>
           <Loader size="sm" />
         </ChatMessageRow>
