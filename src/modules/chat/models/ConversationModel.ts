@@ -11,6 +11,7 @@ export interface IConversationModel {
   readonly error: string | null;
   readonly draftMessage: string;
   readonly loadingReply: boolean;
+  readonly canDelete: boolean;
 
   setChatId(chatId: string | null): void;
   createChat(): Promise<ChatListItemType | null>;
@@ -64,6 +65,10 @@ export class ConversationModel implements IConversationModel {
 
   get loadingReply() {
     return this._loadingReply;
+  }
+
+  get canDelete() {
+    return this._chatId !== null && !this._isLoading && !this._loadingReply;
   }
 
   setChatId(chatId: string | null) {

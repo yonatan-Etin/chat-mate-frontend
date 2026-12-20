@@ -13,7 +13,6 @@ const ChatPage = observer(() => {
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
   const historyModel = useMemo(() => HistoryModel.create(), []);
 
-  const canDelete = activeChatId !== null && !conversationModel.isLoading && !conversationModel.loadingReply;
 
   const selectChat = async (chatId: string) => {
     if (conversationModel.isLoading) {
@@ -75,7 +74,7 @@ const ChatPage = observer(() => {
   };
 
   const handleDeleteChat = async (): Promise<boolean> => {
-    if (!canDelete || activeChatId === null) {
+    if (!conversationModel.canDelete || activeChatId === null) {
       return false;
     }
 
@@ -96,7 +95,6 @@ const ChatPage = observer(() => {
   return (
     <Group className="screenLayout" gap={0} wrap="nowrap" align="stretch" h="100dvh" mih={0}>
       <ChatMainArea
-        canDelete={canDelete}
         conversationModel={conversationModel}
         onSendMessage={handleSendMessage}
         onDeleteChat={handleDeleteChat}
