@@ -11,8 +11,8 @@ const ChatPage = observer(() => {
   const [activeChatId, setActiveChatId] = useState<string | null>(null);
   const [conversationModel, setConversationModel] = useState(() => ConversationModel.create(null));
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
-  const historyModel = useMemo(() => HistoryModel.create(), []);
 
+  const historyModel = useMemo(() => HistoryModel.create(), []);
 
   const selectChat = async (chatId: string) => {
     if (conversationModel.isLoading) {
@@ -42,7 +42,7 @@ const ChatPage = observer(() => {
 
   const startNewChat = async (): Promise<string | null> => {
     const chat = await conversationModel.createChat();
-    
+
     if (chat === null) {
       return null;
     }

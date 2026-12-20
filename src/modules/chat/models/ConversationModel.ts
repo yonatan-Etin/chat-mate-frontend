@@ -153,7 +153,7 @@ export class ConversationModel implements IConversationModel {
 
   async sendMessage(chatId: string): Promise<boolean> {
     const content = this._draftMessage.trim();
-    
+
     if (!content || this._loadingReply || this._isLoading) {
       return false;
     }
@@ -174,11 +174,7 @@ export class ConversationModel implements IConversationModel {
     try {
       const { userMessage, botMessage } = await sendMessageApi(chatId, content);
       runInAction(() => {
-        this.setMessages([
-          ...this._messages.filter((m) => m.id !== tempMessage.id),
-          userMessage,
-          botMessage,
-        ]);
+        this.setMessages([...this._messages.filter((m) => m.id !== tempMessage.id), userMessage, botMessage]);
         this.setDraftMessage("");
       });
 
@@ -210,4 +206,3 @@ export class ConversationModel implements IConversationModel {
     this.setError(null);
   }
 }
-

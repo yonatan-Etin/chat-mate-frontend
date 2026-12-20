@@ -23,30 +23,30 @@ const ChatSidebar = observer(
     }, [historyModel]);
 
     const dropdown = (
-        <Menu.Dropdown p={0} mah={CHAT_LIST_MAX_HEIGHT} className="chatMenuDropdown chatConversationArea">
-          {historyModel.error ? (
-            <Alert color="red" withCloseButton closeButtonLabel="סגירה" onClose={() => historyModel.clearError()}>
-              {historyModel.error}
-            </Alert>
-          ) : historyModel.isLoading ? (
-            <Text c="var(--color-muted)" size="sm" p="xs">
-              טוען שיחות...
-            </Text>
-          ) : historyModel.chats.length ? (
-            historyModel.chats.map((chat) => (
-              <ChatListItem
-                key={chat.id}
-                chat={chat}
-                isActive={chat.id === historyModel.chatId}
-                onSelect={() => selectChat(chat.id)}
-              />
-            ))
-          ) : (
-            <Text c="var(--color-muted)" size="sm" p="xs">
-              אין שיחות להצגה
-            </Text>
-          )}
-        </Menu.Dropdown>
+      <Menu.Dropdown p={0} mah={CHAT_LIST_MAX_HEIGHT} className="chatMenuDropdown chatConversationArea">
+        {historyModel.error ? (
+          <Alert color="red" withCloseButton closeButtonLabel="סגירה" onClose={() => historyModel.clearError()}>
+            {historyModel.error}
+          </Alert>
+        ) : historyModel.isLoading ? (
+          <Text c="var(--color-muted)" size="sm" p="xs">
+            טוען שיחות...
+          </Text>
+        ) : historyModel.chats.length ? (
+          historyModel.chats.map((chat) => (
+            <ChatListItem
+              key={chat.id}
+              chat={chat}
+              isActive={chat.id === historyModel.chatId}
+              onSelect={() => selectChat(chat.id)}
+            />
+          ))
+        ) : (
+          <Text c="var(--color-muted)" size="sm" p="xs">
+            אין שיחות להצגה
+          </Text>
+        )}
+      </Menu.Dropdown>
     );
 
     return (

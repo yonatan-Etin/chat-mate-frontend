@@ -21,7 +21,7 @@ const LoginPage = observer(() => {
         wrap="nowrap"
         mih="100vh"
         c="var(--color-ink)"
-        bg={`url(${loginBackground})`}
+        style={{ backgroundImage: `url(${loginBackground})` }}
         className="loginPageLayout"
       >
         <LoginForm />
