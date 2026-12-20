@@ -1,5 +1,10 @@
 import axios from "axios";
+import { AppRoutes } from "@/modules/auth/utils/const";
 import { MAX_CHAT_TITLE_LENGTH, MILLISECONDS_PER_DAY } from "@/modules/chat/utils/const";
+
+export const getChatRoute = (chatId: string): string => {
+  return `${AppRoutes.Chat}/${encodeURIComponent(chatId)}`;
+};
 
 export const createChatTitle = (message: string): string => {
   const normalizedMessage = message.trim().replace(/\s+/g, " ");

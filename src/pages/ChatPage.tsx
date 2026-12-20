@@ -1,18 +1,37 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
 import { Group } from "@mantine/core";
 import { observer } from "mobx-react-lite";
 import ChatSidebar from "@/modules/chat/components/ChatSidebar";
 import ChatMainArea from "@/modules/chat/components/ChatMainArea";
 import { ConversationModel } from "@/modules/chat/models/ConversationModel";
 import { HistoryModel } from "@/modules/chat/models/historyModel";
+import { AppRoutes } from "@/modules/auth/utils/const";
+import { getChatRoute } from "@/modules/chat/utils/chatUtils";
 import "@/modules/chat/components/Chat.css";
 
 const ChatPage = observer(() => {
-  const [activeChatId, setActiveChatId] = useState<string | null>(null);
+  const { chatId } = useParams();
+  const activeChatId = chatId ?? null;
+  const navigate = useNavigate();
   const [conversationModel, setConversationModel] = useState(() => ConversationModel.create(null));
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
 
   const historyModel = useMemo(() => HistoryModel.create(), []);
+
+  useEffect(() => {
+    if (conversationModel.chatId === activeChatId) {
+      return;
+    }
+
+    const newConversationModel = ConversationModel.create(activeChatId);
+    setConversationModel(newConversationModel);
+    historyModel.setChatId(activeChatId);
+
+    if (activeChatId !== null) {
+      void newConversationModel.loadChat(activeChatId);
+    }
+  }, [activeChatId]);
 
   const selectChat = async (chatId: string) => {
     if (conversationModel.isLoading) {
@@ -20,13 +39,7 @@ const ChatPage = observer(() => {
     }
 
     setIsMobileSidebarOpen(false);
-    const newConversationModel = ConversationModel.create(chatId);
-    setConversationModel(newConversationModel);
-
-    setActiveChatId(chatId);
-    historyModel.setChatId(chatId);
-
-    await newConversationModel.loadChat(chatId);
+    navigate(getChatRoute(chatId));
   };
 
   const startTempChat = () => {
@@ -35,9 +48,7 @@ const ChatPage = observer(() => {
     }
 
     setIsMobileSidebarOpen(false);
-    setActiveChatId(null);
-    historyModel.setChatId(null);
-    setConversationModel(ConversationModel.create(null));
+    navigate(AppRoutes.Chat);
   };
 
   const startNewChat = async (): Promise<string | null> => {
@@ -47,10 +58,10 @@ const ChatPage = observer(() => {
       return null;
     }
 
-    setActiveChatId(chat.id);
     conversationModel.setChatId(chat.id);
     historyModel.setChatId(chat.id);
     historyModel.addChat(chat);
+    navigate(getChatRoute(chat.id));
 
     return chat.id;
   };

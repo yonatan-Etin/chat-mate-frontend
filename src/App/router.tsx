@@ -12,7 +12,7 @@ const router = createBrowserRouter([
   },
   {
     element: <ProtectedRoute />,
-    children: [{ path: AppRoutes.Chat, element: <ChatPage /> }],
+    children: [{ path: `${AppRoutes.Chat}/:chatId?`, element: <ChatPage /> }],
   },
 ]);
 
