@@ -1,6 +1,6 @@
 import api from "@/config/api";
 import { messageRole } from "@/modules/chat/types/chatTypes";
-import type { ChatMessageType, ChatType } from "@/modules/chat/types/chatTypes";
+import type { ChatListItemType, ChatMessageType, ChatType } from "@/modules/chat/types/chatTypes";
 import { formatError } from "@/modules/chat/utils/chatUtils";
 
 const CHAT_PATH = "/chat";
@@ -15,7 +15,7 @@ export const createChatApi = async (title: string): Promise<ChatType> => {
   }
 };
 
-export const loadChatsApi = async (): Promise<ChatType[]> => {
+export const loadChatsApi = async (): Promise<ChatListItemType[]> => {
   try {
     const response = await api.get(CHAT_PATH);
 
@@ -43,7 +43,7 @@ export const loadChatApi = async (chatId: string): Promise<ChatType> => {
   }
 };
 
-export const sendMessageApi = async (chatId: string, message: string): Promise<ChatMessageType> => {
+export const sendMessageApi = async (chatId: string, message: string): Promise<{ userMessage: ChatMessageType; botMessage: ChatMessageType }> => {
   try {
     const response = await api.post(`${CHAT_PATH}/${chatId}/messages`, { content: message, role: messageRole.user });
 

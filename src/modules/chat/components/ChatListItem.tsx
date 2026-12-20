@@ -1,10 +1,11 @@
 import { Avatar, Menu, Text } from "@mantine/core";
 import { IconMessageCircle } from "@tabler/icons-react";
 import { formatDate } from "@/modules/chat/utils/chatUtils";
-import type { ChatType } from "../types/chatTypes";
+import { DEFAULT_CHAT_TITLE } from "@/modules/chat/utils/const";
+import type { ChatListItemType } from "../types/chatTypes";
 
 interface ChatListItemProps {
-  chat: ChatType;
+  chat: ChatListItemType;
   isActive: boolean;
   onSelect: () => void;
 }
@@ -28,8 +29,8 @@ const ChatListItem = ({ chat, isActive, onSelect }: ChatListItemProps) => {
         </Text>
       }
     >
-      <Text ta="right" size="sm" truncate="end" c="var(--color-surface)">
-        {chat.title}
+      <Text ta="start" size="sm" truncate="end" c="var(--color-surface)" dir="auto">
+        {chat.title ?? DEFAULT_CHAT_TITLE}
       </Text>
     </Menu.Item>
   );

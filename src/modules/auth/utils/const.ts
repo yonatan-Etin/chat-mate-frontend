@@ -4,3 +4,9 @@ export const AppRoutes = {
 };
 
 export const TOKEN_STORAGE_KEY = "token";
+
+export const SESSION_TAB_LOCK = {
+  name: "chatmate-session",
+};
+
+export const AUTH_UNAUTHORIZED_EVENT = "auth:unauthorized";

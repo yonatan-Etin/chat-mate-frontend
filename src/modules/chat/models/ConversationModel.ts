@@ -1,18 +1,21 @@
 import { makeAutoObservable, runInAction } from "mobx";
 import { createChatApi, loadChatApi, sendMessageApi } from "@/modules/chat/services/chatApi";
-import { messageRole, type ChatMessageType } from "@/modules/chat/types/chatTypes";
+import { messageRole, type ChatListItemType, type ChatMessageType } from "@/modules/chat/types/chatTypes";
+import { createChatTitle } from "@/modules/chat/utils/chatUtils";
 
 export interface IConversationModel {
   readonly chatId: string | null;
+  readonly title: string | null;
   readonly messages: ChatMessageType[];
   readonly isLoading: boolean;
   readonly error: string | null;
   readonly draftMessage: string;
   readonly loadingReply: boolean;
+  readonly canDelete: boolean;
 
   setChatId(chatId: string | null): void;
-  createChat(title: string): Promise<string | null>;
-  loadMessages(chatId: string): Promise<void>;
+  createChat(): Promise<ChatListItemType | null>;
+  loadChat(chatId: string): Promise<void>;
   sendMessage(chatId: string): Promise<boolean>;
   setDraftMessage(message: string): void;
   clearError(): void;
@@ -20,6 +23,7 @@ export interface IConversationModel {
 
 export class ConversationModel implements IConversationModel {
   private _chatId: string | null;
+  private _title: string | null = null;
   private _messages: ChatMessageType[] = [];
   private _isLoading = false;
   private _error: string | null = null;
@@ -37,6 +41,10 @@ export class ConversationModel implements IConversationModel {
 
   get chatId() {
     return this._chatId;
+  }
+
+  get title() {
+    return this._title;
   }
 
   get messages() {
@@ -59,8 +67,16 @@ export class ConversationModel implements IConversationModel {
     return this._loadingReply;
   }
 
+  get canDelete() {
+    return this._chatId !== null && !this._isLoading && !this._loadingReply;
+  }
+
   setChatId(chatId: string | null) {
     this._chatId = chatId;
+  }
+
+  private setTitle(title: string | null) {
+    this._title = title;
   }
 
   private setMessages(messages: ChatMessageType[]) {
@@ -79,13 +95,19 @@ export class ConversationModel implements IConversationModel {
     this._loadingReply = loadingReply;
   }
 
-  async createChat(title: string): Promise<string | null> {
+  async createChat(): Promise<ChatListItemType | null> {
     this.setIsLoading(true);
     this.setError(null);
 
     try {
+      const title = createChatTitle(this._draftMessage);
       const chat = await createChatApi(title);
-      return chat.id;
+
+      runInAction(() => {
+        this.setTitle(chat.title);
+      });
+
+      return { id: chat.id, title: chat.title, createdAt: chat.createdAt };
     } catch (error) {
       runInAction(() => {
         if (error instanceof Error && error.message) {
@@ -103,7 +125,7 @@ export class ConversationModel implements IConversationModel {
     }
   }
 
-  async loadMessages(chatId: string): Promise<void> {
+  async loadChat(chatId: string): Promise<void> {
     try {
       this.setIsLoading(true);
       this.setError(null);
@@ -111,6 +133,7 @@ export class ConversationModel implements IConversationModel {
       const chat = await loadChatApi(chatId);
 
       runInAction(() => {
+        this.setTitle(chat.title);
         this.setMessages(chat.messages);
       });
     } catch (error) {
@@ -130,11 +153,12 @@ export class ConversationModel implements IConversationModel {
 
   async sendMessage(chatId: string): Promise<boolean> {
     const content = this._draftMessage.trim();
+    
     if (!content || this._loadingReply || this._isLoading) {
       return false;
     }
 
-    const userMessage: ChatMessageType = {
+    const tempMessage: ChatMessageType = {
       id: crypto.randomUUID(),
       role: messageRole.user,
       content,
@@ -142,22 +166,26 @@ export class ConversationModel implements IConversationModel {
     };
 
     runInAction(() => {
-      this.setMessages([...this._messages, userMessage]);
+      this.setMessages([...this._messages, tempMessage]);
       this.setLoadingReply(true);
       this.setError(null);
     });
 
     try {
-      const assistantMessage = await sendMessageApi(chatId, content);
+      const { userMessage, botMessage } = await sendMessageApi(chatId, content);
       runInAction(() => {
-        this.setMessages([...this._messages, assistantMessage]);
+        this.setMessages([
+          ...this._messages.filter((m) => m.id !== tempMessage.id),
+          userMessage,
+          botMessage,
+        ]);
         this.setDraftMessage("");
       });
 
       return true;
     } catch (error) {
       runInAction(() => {
-        this.setMessages(this._messages.filter((message) => message.id !== userMessage.id));
+        this.setMessages(this._messages.filter((message) => message.id !== tempMessage.id));
         this.setDraftMessage(content);
         if (error instanceof Error && error.message) {
           this.setError(error.message);

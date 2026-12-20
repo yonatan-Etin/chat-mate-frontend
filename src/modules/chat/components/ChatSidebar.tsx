@@ -5,26 +5,24 @@ import { observer } from "mobx-react-lite";
 import robotAvatar from "@/assets/regularBot.png";
 import { authModel } from "@/modules/auth/models/authModel";
 import ChatListItem from "@/modules/chat/components/ChatListItem";
-import type { ChatType } from "@/modules/chat/types/chatTypes";
 import { CHAT_LIST_MAX_HEIGHT, SIDEBAR_WIDTH } from "@/modules/chat/utils/const";
 import type { IHistoryModel } from "../models/historyModel";
 
 interface ChatSidebarProps {
   historyModel: IHistoryModel;
-  selectChat: (chat: ChatType) => Promise<void>;
-  startNewChat: () => void;
+  selectChat: (chatId: string) => Promise<void>;
+  startTempChat: () => void;
   setIsMobileSidebarOpen: (isOpen: boolean) => void;
   isMobileSidebarOpen: boolean;
 }
 
 const ChatSidebar = observer(
-  ({ historyModel, selectChat, startNewChat, setIsMobileSidebarOpen, isMobileSidebarOpen }: ChatSidebarProps) => {
+  ({ historyModel, selectChat, startTempChat, setIsMobileSidebarOpen, isMobileSidebarOpen }: ChatSidebarProps) => {
     useEffect(() => {
       historyModel.loadChats();
     }, [historyModel]);
 
-    const Dropdown = () => {
-      return (
+    const dropdown = (
         <Menu.Dropdown p={0} mah={CHAT_LIST_MAX_HEIGHT} className="chatMenuDropdown chatConversationArea">
           {historyModel.error ? (
             <Alert color="red" withCloseButton closeButtonLabel="סגירה" onClose={() => historyModel.clearError()}>
@@ -40,7 +38,7 @@ const ChatSidebar = observer(
                 key={chat.id}
                 chat={chat}
                 isActive={chat.id === historyModel.chatId}
-                onSelect={() => selectChat(chat)}
+                onSelect={() => selectChat(chat.id)}
               />
             ))
           ) : (
@@ -49,8 +47,7 @@ const ChatSidebar = observer(
             </Text>
           )}
         </Menu.Dropdown>
-      );
-    };
+    );
 
     return (
       <Stack
@@ -93,7 +90,7 @@ const ChatSidebar = observer(
           leftSection={<IconPlus size={18} />}
           bg="var(--color-primary)"
           className="chatPrimaryButton"
-          onClick={startNewChat}
+          onClick={startTempChat}
         >
           שיחה חדשה
         </Button>
@@ -106,12 +103,12 @@ const ChatSidebar = observer(
               color="var(--color-sidebar-muted)"
               className="chatSidebarButton"
               justify="space-between"
-              leftSection={<IconChevronDown size={16}/>}
+              leftSection={<IconChevronDown size={16} />}
             >
               השיחות שלי
             </Button>
           </Menu.Target>
-          <Dropdown/>
+          {dropdown}
         </Menu>
 
         <Button
@@ -120,7 +117,7 @@ const ChatSidebar = observer(
           color="var(--color-surface)"
           className="chatSidebarButton"
           justify="flex-end"
-          rightSection={<IconLogout size={18}/>}
+          rightSection={<IconLogout size={18} />}
           onClick={() => authModel.logout()}
         >
           התנתקות

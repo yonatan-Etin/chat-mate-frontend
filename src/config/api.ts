@@ -1,8 +1,6 @@
 import axios from "axios";
-import { authModel } from "@/modules/auth/models/authModel";
-import { TOKEN_STORAGE_KEY } from "@/modules/auth/utils/const";
-
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
+import { AUTH_UNAUTHORIZED_EVENT, TOKEN_STORAGE_KEY } from "@/modules/auth/utils/const";
+import { API_BASE_URL } from "@/config/env";
 
 const api = axios.create({
   baseURL: API_BASE_URL,
@@ -30,7 +28,7 @@ api.interceptors.response.use(
       error.config?.url !== "/auth/login" &&
       localStorage.getItem(TOKEN_STORAGE_KEY)
     ) {
-      authModel.logout();
+      window.dispatchEvent(new Event(AUTH_UNAUTHORIZED_EVENT));
     }
 
     throw error;

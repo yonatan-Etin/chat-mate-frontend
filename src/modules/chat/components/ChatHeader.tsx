@@ -2,10 +2,11 @@ import { useState } from "react";
 import { ActionIcon, Group, Title } from "@mantine/core";
 import { IconMenu2, IconTrash } from "@tabler/icons-react";
 import DeleteChatDialog from "@/modules/chat/components/DeleteChatDialog";
+import { DEFAULT_CHAT_TITLE } from "@/modules/chat/utils/const";
 
 interface ChatHeaderProps {
   canDelete: boolean;
-  title: string;
+  title: string | null;
   onDelete: () => Promise<boolean>;
   setIsMobileSidebarOpen: (isOpen: boolean) => void;
 }
@@ -29,7 +30,7 @@ const ChatHeader = ({ canDelete, title, onDelete, setIsMobileSidebarOpen }: Chat
 
         <Group gap="xs" wrap="nowrap" className="chatHeaderTitleGroup">
           <Title order={4} c="var(--color-ink)" className="chatHeaderTitle">
-            {title}
+            {title ?? DEFAULT_CHAT_TITLE}
           </Title>
 
           <ActionIcon
@@ -39,7 +40,7 @@ const ChatHeader = ({ canDelete, title, onDelete, setIsMobileSidebarOpen }: Chat
             aria-label="פתח רשימת שיחות"
             onClick={() => setIsMobileSidebarOpen(true)}
           >
-            <IconMenu2 size={22} />
+            <IconMenu2 size={22}/>
           </ActionIcon>
         </Group>
       </Group>
